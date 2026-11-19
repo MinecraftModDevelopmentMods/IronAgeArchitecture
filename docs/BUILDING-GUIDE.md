@@ -83,6 +83,9 @@ before your next edit. Keep the whole affected area loaded when building.
   correct reveal depth. It opens outward from its top hinge by 45 degrees.
   Point at a dormer wall or gable infill to add or replace a vertical casement instead.
 - **Gabled dormer** makes a small projecting gable, one to five blocks wide.
+- Dormer coverings overhang the front and cheeks by half a block. The bill includes
+  the extra covering. Existing roofs keep their saved shape; **Build / repair**
+  applies the new edge when you are ready.
 - **Shed dormer** makes a wider front with a shallow roof. Leave one block at each
   end of the main roof. Both dormers join back before its ridge; lower or narrow
   one if it cannot fit. Choose one- or two-high windows and front lift separately.

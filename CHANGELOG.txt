@@ -12,6 +12,8 @@ styles so the attic can have proper opening windows in its end walls.
 - Open the casement from either side, or click its open pane to close it.
   Matching vertical sections open together by hand or redstone.
 - Windows need room beneath the roof and clear space to swing outside.
+- Dormer roofs project half a block beyond their fronts and cheeks, with a thick
+  thatch edge. The main roof joins around the overhang, and casements still clear it.
 - Existing roof drawings keep their gables and windows as they were.
 
 0.1.16.110021 - Alpha
