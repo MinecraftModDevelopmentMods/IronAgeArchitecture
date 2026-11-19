@@ -22,6 +22,14 @@ java {
 }
 def verifyBuildEnvironment = tasks.register('verifyBuildEnvironment') {
     doLast {
+        def entrypoint = file('src/main/java/zone/moddev/mc/ironagearchitecture/IronAgeArchitecture.java').getText('UTF-8')
+        if (!entrypoint.contains('version = "' + project.version + '"')) {
+            throw new GradleException('The Forge mod annotation must match mod_version')
+        }
+        def probe = file('src/probe/java/zone/moddev/mc/ironagearchitecture/probe/ArchitectureProbe.java').getText('UTF-8')
+        if (!probe.contains('dependencies="required-after:ironagearchitecture@[' + project.version + ']"')) {
+            throw new GradleException('The verification probe dependency must match mod_version')
+        }
         def compiler = javaToolchains.compilerFor(java.toolchain).get().metadata
         def actual = compiler.javaRuntimeVersion.toString() =~ /^1\.8\.0_(\d+)-b0*(\d+)$/
         def expected = project.java_toolchain_version.toString() =~ /^8\.0\.(\d+)\+(\d+)$/

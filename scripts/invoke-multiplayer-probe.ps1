@@ -17,13 +17,14 @@ param(
 )
 $ErrorActionPreference='Stop'
 $repo=Split-Path $PSScriptRoot -Parent
+$version=((Select-String -LiteralPath (Join-Path $repo 'gradle.properties') -Pattern '^mod_version=').Line -split '=',2)[1]
 if(Test-Path -LiteralPath (Join-Path (Split-Path $Root -Parent) 'stop-matrix.flag')){throw 'Qualification stopped at a case boundary; see stop-matrix.flag'}
 if(Test-Path -LiteralPath $Root){throw 'Use a fresh multiplayer runtime; failed cases are retained'}
 $java='C:/Users/johnb/.gradle/jdks/temurin-8-amd64-windows.2/bin/java.exe'
 $template='D:/IronAgeArchitecture/manual-testing/jetties-0.1.2-final/core'
 $gradleHome='D:/GradleCaches/minecraft-mods-shared'
 $slime=Join-Path $gradleHome 'caches/minecraftforge/forgegradle/slime-launcher/cache/net/minecraftforge/forge/1.10.2-12.18.3.2511'
-if(!$PlayerJar){$PlayerJar=Join-Path $repo 'build/libs/iron-age-architecture-0.1.16.110021.jar'}
+if(!$PlayerJar){$PlayerJar=Join-Path $repo ('build/libs/iron-age-architecture-'+$version+'.jar')}
 $playerJar=$PlayerJar
 if(!$ProbeJar){$ProbeJar=Join-Path $repo 'build/probe/architecture-probe.jar'}
 $probeJar=$ProbeJar

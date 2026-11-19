@@ -1,3 +1,19 @@
+0.1.17.110021 - Local preview
+
+I've added gable windows to the architect's clipboard, using the existing leaded
+styles so the attic can have proper opening windows in its end walls.
+
+- Choose Window and point at the gable infill or its preview. Pick the wood,
+  surround, leading and a height of one or two sections.
+- The clicked half chooses the hinge. Stack matching sections for a taller
+  casement or place separate columns for a wider window.
+- Return to the bench to supply the windows and build the opening. It reuses or
+  returns the wall materials, and removing the window from the drawing fills it back in.
+- Open the casement from either side, or click its open pane to close it.
+  Matching vertical sections open together by hand or redstone.
+- Windows need room beneath the roof and clear space to swing outside.
+- Existing roof drawings keep their gables and windows as they were.
+
 0.1.16.110021 - Alpha
 
 I've added an architect's workbench and clipboard so roofs can be planned on the

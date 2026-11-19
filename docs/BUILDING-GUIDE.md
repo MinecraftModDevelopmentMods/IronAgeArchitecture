@@ -81,7 +81,7 @@ before your next edit. Keep the whole affected area loaded when building.
 - **Window** places a flush rooflight in one uninterrupted roof plane. It must
   clear ridges and mansard bends. Match its Roof option to the covering for the
   correct reveal depth. It opens outward from its top hinge by 45 degrees.
-  Point at a dormer wall to add or replace a vertical casement instead.
+  Point at a dormer wall or gable infill to add or replace a vertical casement instead.
 - **Gabled dormer** makes a small projecting gable, one to five blocks wide.
 - **Shed dormer** makes a wider front with a shallow roof. Leave one block at each
   end of the main roof. Both dormers join back before its ridge; lower or narrow
@@ -128,6 +128,26 @@ Match samples the wall course beside an inset floor, or below a floor over the
 wall. Framed daub uses that wall's wood; explicit choices use the roof timber.
 The clipboard's roof page has the same controls. If there is no supported wall
 course, Match uses limewashed cob when that material is enabled.
+
+To add a window, choose **Window** on the clipboard's features page. Choose the
+timber, raw or limewashed surround, diamond or rectangular leading, and a wall
+height of one or two sections. Point at the bottom of the opening on the gable
+wall or its preview. The half you click chooses the hinge. Keep the whole opening
+below the roof; the clipboard will tell you if it needs to move lower or nearer
+the centre. An open gable needs infill before it can hold a planned window.
+
+One click adds one column. Place neighbouring columns for a wider window, or stack
+matching sections for a taller one. Matching vertical sections share their frame
+and open together; neighbouring columns work separately. Close casements before
+building changes to their joined frames. Click an existing window
+with the Window tool to change its style, or select it and use **Change selected**.
+**Remove** restores the infill. Undo and redo also work on these edits.
+
+Return to the bench to build the change. Its bill asks for the matching full-depth
+leaded window items and reuses or returns the displaced wall materials. Edits do
+not cut a hole in the built wall until construction starts. Right-click the finished
+frame or open pane to operate it, from inside or outside. It swings outwards and
+needs clear space outside. Redstone operates each matching vertical column too.
 
 The top follows the actual roof profile, including mansard bends. The bill lists
 ordinary wall materials and any framing timber. Rework reuses or returns them as

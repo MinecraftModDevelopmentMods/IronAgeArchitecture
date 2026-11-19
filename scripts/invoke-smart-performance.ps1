@@ -8,8 +8,9 @@ param(
 )
 $ErrorActionPreference='Stop'
 $repo=Split-Path $PSScriptRoot -Parent
+$version=((Select-String -LiteralPath (Join-Path $repo 'gradle.properties') -Pattern '^mod_version=').Line -split '=',2)[1]
 if(Test-Path -LiteralPath $Runtime){throw 'Use a fresh performance runtime; earlier measurements are retained'}
-if(!$PlayerJar){$PlayerJar=Join-Path $repo 'build/libs/iron-age-architecture-0.1.16.110021.jar'}
+if(!$PlayerJar){$PlayerJar=Join-Path $repo ('build/libs/iron-age-architecture-'+$version+'.jar')}
 $template='D:/IronAgeArchitecture/manual-testing/jetties-0.1.2-final/core'
 New-Item -ItemType Directory -Path $Runtime,(Join-Path $Runtime 'mods'),(Join-Path $Runtime 'config') | Out-Null
 foreach($file in @('forge-1.10.2-12.18.3.2511-universal.jar','minecraft_server.1.10.2.jar','libraries')){Copy-Item -LiteralPath (Join-Path $template $file) -Destination $Runtime -Recurse}

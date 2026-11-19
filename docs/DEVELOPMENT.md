@@ -515,3 +515,17 @@ wood sits proud of the plaster. Geometry, collision, targeting, bills, escrow an
 canonical drops use the existing typed-part path. No new registry identities or
 recipes are needed. Ordinary wall/window cells can suppress only generated gable
 parts; other roof geometry still fails obstruction checks.
+
+### Clipboard gable windows
+
+RoofFeature type 5 records a gable end, cross-roof position, bottom course and hinge.
+Older feature tags default to no gable end and keep their existing geometry.
+RoofGableWindows validates the full aperture below the roof and compiles it through
+the existing RoofWindow/WindowGeometry path. It replaces only the aperture's infill
+and framing. Matching vertical casements join transitively; adjacent columns retain
+separate operation. The column search is bounded by the drawing's 64-feature limit.
+
+Gable windows use the existing hidden window owner/helper IDs and canonical full-depth
+window items. Material bills, escrow, drops, chunk synchronization and link repair
+are shared with dormers. Counts remain 326 IDs, 167 visible variants and 354 recipes
+in fresh Automatic. No new scan, tile entity or rendering path is introduced.
