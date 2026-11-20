@@ -127,7 +127,8 @@ returns its ordinary item, including through a helper.
 
 Break any visible part of a timber with your hand or an axe to remove that whole
 beam. Crossing beams and the covering stay in place. Wood returns as matching
-planks, with at most one plank for every two paid timber units. An odd half is
+planks dropped where you mined the beam, with at most one plank for every two
+paid timber units. They are collected normally. An odd half is
 kept with the roof's salvage balance until another removal completes it.
 
 Where beams cross, their shared wood can only be refunded once. Remaining pieces

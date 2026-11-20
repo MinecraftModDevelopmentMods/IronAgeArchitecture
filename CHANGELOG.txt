@@ -21,6 +21,8 @@ styles so the attic can have proper opening windows in its end walls.
 - Added Deconstruct to the bench. It returns the roof materials while keeping
   the attic floor, workbench and anything placed independently.
 - Deconstruction can be cancelled and carries on after a reload.
+- Mined beams drop their planks where you break them, rather than putting them
+  straight into your inventory.
 
 0.1.16.110021 - Alpha
 

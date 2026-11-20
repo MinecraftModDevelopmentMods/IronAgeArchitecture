@@ -502,6 +502,8 @@ that claim until removed or paid for again, so repair cannot recreate refunded w
 for free. Two timber units return one matching plank; an odd unit is carried in
 world saved data until another unit is recovered. Deconstruction also returns the
 corresponding sticks and normal covering, infill and window items.
+Manual timber mining spawns normal item entities at the clicked cell, respecting
+Creative mode and doTileDrops; deconstruction still returns materials to the bench.
 
 Deconstruction snapshots actual owned fragments, checks loaded chunks and edit
 permissions, then uses the same persisted job, escrow and shared tick budget as
