@@ -15,6 +15,12 @@ styles so the attic can have proper opening windows in its end walls.
 - Dormer roofs project half a block beyond their fronts and cheeks, with a thick
   thatch edge. The main roof joins around the overhang, and casements still clear it.
 - Existing roof drawings keep their gables and windows as they were.
+- Tidied the workbench and clipboard buttons so their borders are no longer cut off.
+- Breaking a timber now removes the whole beam and returns matching planks.
+  Crossings only refund their shared wood once, and repairs charge for it again.
+- Added Deconstruct to the bench. It returns the roof materials while keeping
+  the attic floor, workbench and anything placed independently.
+- Deconstruction can be cancelled and carries on after a reload.
 
 0.1.16.110021 - Alpha
 

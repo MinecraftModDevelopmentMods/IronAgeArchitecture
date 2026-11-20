@@ -65,6 +65,11 @@ covering and window state. Fit existing gutters to the planned fascia, and add a
 soffit underneath or choose boxed eaves. Downpipe routing remains your choice.
 The bench can be moved afterwards; the roof and its drawing remain.
 
+Breaking a timber removes the whole beam and returns matching planks. Crossings
+share their material cost, so recovered wood is paid only once; repairing that
+part of the frame needs timber again. Use **Deconstruct** at the bench to recover
+the whole roof's materials while keeping the attic floor and workbench.
+
 The clipboard's Window tool also works on the gable infill. Choose one or two
 sections high, pick the timber, finish and leading, then point at the wall where
 the window should go. Return to the bench to supply the windows and build the

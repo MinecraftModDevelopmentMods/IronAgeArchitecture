@@ -18,6 +18,7 @@ public final class RoofPlan {
     public final List<RoofFeature> features=new ArrayList<>();
     public final Set<Long> openings=new TreeSet<>();
     public final Map<Long,RoofCell> cells=new LinkedHashMap<>();
+    public final Map<RoofMembers.Piece,String> members=new HashMap<>();
     public String error="";
     public static long column(int x,int z){return ((long)x<<32)|(z&0xffffffffL);}
     public int width(){return maxX-minX+1;}

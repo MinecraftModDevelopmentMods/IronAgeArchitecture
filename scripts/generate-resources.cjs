@@ -35,7 +35,7 @@ const bench=expected.get(`${assets}/models/block/architects_workbench.json`);con
 item('architects_workbench','architects_workbench');
 lang[`tile.${ns}.architects_workbench.name`]=`Architect's Workbench`;
 lang[`hint.${ns}.workbench.place`]='Place on a full timber attic floor to plan a roof, gables, windows and dormers.';
-lang[`hint.${ns}.workbench.materials`]='Check the material bill, supply the bench and build or rework the changed sections.';
+lang[`hint.${ns}.workbench.materials`]='Build or repair from the bill; Deconstruct recovers the roof materials.';
 lang[`hint.${ns}.roof_timber.use`]=`Supply an architect's workbench to build or repair a roof frame.`;
 lang[`hint.${ns}.roof_timber.craft`]='One matching plank above one stick makes two timber units.';
 for(let wood=0;wood<6;wood++){

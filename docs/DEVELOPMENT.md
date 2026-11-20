@@ -494,6 +494,24 @@ between writes. A single block/light update can exceed that time slice.
 Chunk snapshots use the shared 256 KiB-per-tick estimate and two-millisecond between-packet budget, at most 64 cells and a
 16 KiB estimate per packet. Compressed encoded/decoded payload and decoded-cell
 counters support multiplayer qualification. Player JARs exclude every probe.
+Visible beams use a transient member catalogue compiled from the saved drawing;
+old prism profiles and paid cell identities are unchanged. Mining removes the
+selected member across its cells while retaining intersecting beams and coverings.
+Each touched paid timber unit can be salvaged once. Partial intersections retain
+that claim until removed or paid for again, so repair cannot recreate refunded wood
+for free. Two timber units return one matching plank; an odd unit is carried in
+world saved data until another unit is recovered. Deconstruction also returns the
+corresponding sticks and normal covering, infill and window items.
+
+Deconstruction snapshots actual owned fragments, checks loaded chunks and edit
+permissions, then uses the same persisted job, escrow and shared tick budget as
+construction. Cancellation returns completed salvage; restarting collects only
+remaining fragments. The floor, bench and unrelated blocks are preserved. No new
+registry IDs, tile entities or idle surveys are used. RoofUsabilityProbe checks
+hand/axe mining, paid repairs, full material conservation, cancellation and job
+reload for both legacy and typed roofs; the client probe exercises the confirmation
+dialog, recovered inventory and reconstruction through the real GUI.
+
 RoofDesignProbe exercises survival escrow, cancellation, resumption, local rework,
 window power, obstruction and helper cleanup. RoofDesignClientProbe exercises
 native bench/clipboard traffic and captures the separate five-house scene.

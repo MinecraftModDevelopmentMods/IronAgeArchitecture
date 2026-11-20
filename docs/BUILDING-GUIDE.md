@@ -120,8 +120,30 @@ Keep the bench loaded while it works. It never replaces ordinary walls or floors
 
 Fit the main covering by clicking a sloping rafter with smart thatch, slate slopes
 or clay tile slopes. Sneak-use an empty hand to recover it. Different coverings
-can be swapped without replacing timber. Mining a part recovers that paid part,
-including through a helper, while other parts sharing its cell remain.
+can be swapped without replacing timber. Mining roofing, glazing or a fitting
+returns its ordinary item, including through a helper.
+
+### Removing beams and deconstructing a roof
+
+Break any visible part of a timber with your hand or an axe to remove that whole
+beam. Crossing beams and the covering stay in place. Wood returns as matching
+planks, with at most one plank for every two paid timber units. An odd half is
+kept with the roof's salvage balance until another removal completes it.
+
+Where beams cross, their shared wood can only be refunded once. Remaining pieces
+of that intersection do not pay it again. **Build / repair** charges for the
+refunded timber when restoring the missing beam, so rebuilding cannot multiply wood.
+
+For the whole roof, choose **Deconstruct** at the bench and confirm. It recovers
+the owned timbers, covering, infill, windows and fittings into the material slots.
+Timber returns as planks and sticks; already recovered wood is not paid twice.
+The attic floor, workbench and independently placed blocks stay in place.
+If the inventory fills, the extra materials drop beside the bench.
+
+Keep the roof loaded while it works. The job shares construction's work budget,
+can be cancelled, and resumes after a save/reload. Completed removals stay removed
+when cancelled, with their materials returned. **Build / repair** can rebuild
+from the retained drawing afterwards.
 
 ### Gable infill
 
