@@ -5,6 +5,7 @@ param(
     [switch]$ThatchInteraction,
     [switch]$Workbench,
     [switch]$RoofDesign,
+    [switch]$Clipboard,
     [string]$PlayerJar,
     [string]$CitySource,
     [int]$CityHouses=64,
@@ -85,18 +86,20 @@ $args=@('-Xmx2G',('-Djava.library.path='+(Join-Path $slime 'natives')),'-Diaa.pr
 if($CitySource){$args=@('-Diaa.cityClient=true',('-Diaa.performanceHouses='+$CityHouses))+$args}
 if($ColdCity){$args=@('-Diaa.cityCold=true',('-Diaa.cityTimeoutSeconds='+$CityTimeoutSeconds),('-XX:ActiveProcessorCount='+$CpuCount),('-Diaa.cityViewDistance='+$CityViewDistance))+$args}
 if($SurfaceCheck) {$args=@('-Diaa.surfacePreview=true')+$args}
+if($Clipboard){$args=@('-Diaa.clipboardPreview=true')+$args}
 if($RoofDesign){$args=@('-Diaa.roofDesignPreview=true',('-XX:ActiveProcessorCount='+$CpuCount))+$args}
 if($Workbench){$args=@('-Diaa.workbenchPreview=true')+$args}
 if($ThatchInteraction){$args=@('-Diaa.thatchInteraction=true')+$args}
 Push-Location $Runtime
 try {
-    if($ColdCity){
+    if($ColdCity -or $Clipboard){
         $psi=[Diagnostics.ProcessStartInfo]::new($Java8);$psi.WorkingDirectory=$Runtime;$psi.UseShellExecute=$false;$psi.CreateNoWindow=$true;$psi.RedirectStandardOutput=$true;$psi.RedirectStandardError=$true;foreach($argument in $args){$psi.ArgumentList.Add($argument)}
         $game=[Diagnostics.Process]::Start($psi);$game.ProcessorAffinity=[IntPtr]0x55
         $output=[IO.File]::Open((Join-Path $Runtime 'native-client-console.log'),[IO.FileMode]::Create,[IO.FileAccess]::Write,[IO.FileShare]::ReadWrite);$errors=[IO.File]::Open((Join-Path $Runtime 'native-client-errors.log'),[IO.FileMode]::Create,[IO.FileAccess]::Write,[IO.FileShare]::ReadWrite)
-        try{$outTask=$game.StandardOutput.BaseStream.CopyToAsync($output);$errTask=$game.StandardError.BaseStream.CopyToAsync($errors);[long]$peakMemory=0;while(!$game.WaitForExit(1000)){$game.Refresh();$peakMemory=[Math]::Max([long]$peakMemory,[long]$game.WorkingSet64)};$outTask.GetAwaiter().GetResult() | Out-Null;$errTask.GetAwaiter().GetResult() | Out-Null;$global:LASTEXITCODE=$game.ExitCode;[pscustomobject]@{CpuAffinityMask='0x55';Processors=$CpuCount;RequestedHeapMiB=2048;ViewDistance=$CityViewDistance;SampledPeakWorkingSetMiB=$peakMemory/1MB;ExitCode=$game.ExitCode} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $Runtime 'native-envelope.json')}finally{$output.Dispose();$errors.Dispose();if(!$game.HasExited){$game.Kill()};$game.Dispose()}
+        try{$watch=[Diagnostics.Stopwatch]::StartNew();$outTask=$game.StandardOutput.BaseStream.CopyToAsync($output);$errTask=$game.StandardError.BaseStream.CopyToAsync($errors);[long]$peakMemory=0;while(!$game.WaitForExit(1000)){if($Clipboard -and $watch.Elapsed.TotalSeconds -gt 240){throw 'Clipboard client timed out'};$game.Refresh();$peakMemory=[Math]::Max([long]$peakMemory,[long]$game.WorkingSet64)};$outTask.GetAwaiter().GetResult() | Out-Null;$errTask.GetAwaiter().GetResult() | Out-Null;$global:LASTEXITCODE=$game.ExitCode;[pscustomobject]@{CpuAffinityMask='0x55';Processors=$CpuCount;RequestedHeapMiB=2048;ViewDistance=$CityViewDistance;SampledPeakWorkingSetMiB=$peakMemory/1MB;ExitCode=$game.ExitCode} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $Runtime 'native-envelope.json')}finally{$output.Dispose();$errors.Dispose();if(!$game.HasExited){$game.Kill()};$game.Dispose()}
     }else{& $Java8 @args *> 'native-client-console.log'}
     if($LASTEXITCODE -ne 0) {throw "Client exited $LASTEXITCODE"}
+    if(Select-String -LiteralPath 'native-client-console.log' -Pattern 'This crash report has been saved to:|StackOverflowError'){throw 'Client or integrated server reported a crash'}
     if(!(Select-String -LiteralPath 'native-client-console.log' -SimpleMatch 'IAA_CLIENT_PROBE_PASS')) {throw 'Client probe did not finish'}
-    if($RoofDesign){Get-Content -LiteralPath 'roof-design-client.json'}elseif($Workbench){Get-Content -LiteralPath 'workbench-client.json'}elseif($ThatchInteraction){Get-Content -LiteralPath 'thatch-interaction.json'}elseif($CitySource){Get-Content -LiteralPath 'city-client.json'}else{Get-Content -LiteralPath 'architecture-probe.json'}
+    if($Clipboard){Get-Content -LiteralPath 'clipboard-client.json'}elseif($RoofDesign){Get-Content -LiteralPath 'roof-design-client.json'}elseif($Workbench){Get-Content -LiteralPath 'workbench-client.json'}elseif($ThatchInteraction){Get-Content -LiteralPath 'thatch-interaction.json'}elseif($CitySource){Get-Content -LiteralPath 'city-client.json'}else{Get-Content -LiteralPath 'architecture-probe.json'}
 } finally {Pop-Location}

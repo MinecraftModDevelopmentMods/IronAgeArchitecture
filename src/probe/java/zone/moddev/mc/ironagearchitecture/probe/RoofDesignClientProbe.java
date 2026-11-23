@@ -38,7 +38,7 @@ public final class RoofDesignClientProbe {
         if(phase==6&&ticks>15&&WorkbenchClient.latest.preview){press(mc,7);next(7);return;}
         if(phase==7&&ticks>15){capture(mc,"01-roof-settings.png");press(mc,7);press(mc,7);next(71);return;}
         if(phase==71&&ticks>20){capture(mc,"15-gable-controls.png");for(int i=0;i<7;i++)press(mc,36);next(72);return;}
-        if(phase==72&&ticks>25){require(WorkbenchClient.latest.plan.gableFill[0]==1,"gable control round trip through the server");result.put("nativeGableControls",true);press(mc,25);next(8);return;}
+        if(phase==72&&ticks>25){require(WorkbenchClient.latest.plan.gableFill[0]==1,"gable control round trip through the server");result.put("nativeGableControls",true);require(desks[0].getStackInSlot(27)!=null,"bench supplies its clipboard without crafting");result.put("nativeReadyClipboard",true);next(8);return;}
         if(phase==8&&ticks>20&&mc.player.openContainer.getSlot(27).getHasStack()){require(desks[0].drawing!=null&&!desks[0].isInvalid(),"clipboard appearance preserves bench");mc.playerController.windowClick(mc.player.openContainer.windowId,27,0,ClickType.QUICK_MOVE,mc.player);actions++;next(9);return;}
         if(phase==9&&ticks>20){int slot=-1;for(int i=0;i<9;i++){ItemStack s=mc.player.inventory.getStackInSlot(i);if(s!=null&&s.getItem()==ArchitectureBlocks.ROOF_CLIPBOARD)slot=i;}require(slot>=0,"physical clipboard extracted to hotbar");mc.player.inventory.currentItem=slot;mc.player.closeScreen();mc.playerController.updateController();mc.displayGuiScreen(new RoofClipboardScreen(mc.player.getHeldItemMainhand()));next(10);return;}
         if(phase==10&&ticks>20&&WorkbenchClient.latest.clipboard){capture(mc,"02-clipboard-features.png");press(mc,31);next(11);return;}

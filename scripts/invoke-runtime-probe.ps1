@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('core','reload','furniture','disabled','legacy','legacy-daub','legacy-jetties','legacy-fascia','iron-age','late-medieval','mixed-eras','no-eras','invalid-era','windows-disabled','clay-disabled','clay-only','manual','hybrid','automatic','legacy-fireplaces','legacy-smart','cob-disabled','cob-only','thatch-disabled','thatch-only','legacy-cob','automatic-retained','pending-save','pending-reload','workbench','workbench-reload','roof-city-prepare','workbench-disabled','workbench-only','roof-design','roof-design-reload','roof-usability')][string]$Mode='core',
+    [ValidateSet('core','reload','furniture','disabled','legacy','legacy-daub','legacy-jetties','legacy-fascia','iron-age','late-medieval','mixed-eras','no-eras','invalid-era','windows-disabled','clay-disabled','clay-only','manual','hybrid','automatic','legacy-fireplaces','legacy-smart','cob-disabled','cob-only','thatch-disabled','thatch-only','legacy-cob','automatic-retained','pending-save','pending-reload','workbench','workbench-reload','roof-city-prepare','workbench-disabled','workbench-only','roof-design','roof-design-reload','roof-usability','clipboard')][string]$Mode='core',
     [int]$CpuCount=4,
     [string]$RuntimeRoot='D:\IronAgeArchitecture\manual-testing\smart-thatch-0.1.16',
     [string]$ServerTemplate='D:\IronAgeArchitecture\manual-testing\jetties-0.1.2-final\core',
@@ -183,6 +183,7 @@ if($Mode -eq 'workbench-reload'){$args+='-Diaa.workbenchReload=true'}
 if($Mode -in @('roof-design','roof-design-reload')){$args+='-Diaa.roofDesignProbe=true'}
 if($Mode -eq 'roof-design-reload'){$args+='-Diaa.roofDesignReload=true'}
 if($Mode -eq 'roof-usability'){$args+='-Diaa.roofUsabilityProbe=true'}
+if($Mode -eq 'clipboard'){$args+='-Diaa.clipboardProbe=true'}
 if($Mode -eq 'roof-city-prepare'){$args+='-Diaa.roofCityPrepare=true'}
 if($Mode -eq 'pending-save'){$args+='-Diaa.pendingSave=true'}
 if($Mode -eq 'pending-reload'){$args+='-Diaa.pendingReload=true'}

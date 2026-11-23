@@ -463,8 +463,8 @@ rotate 45 degrees at the top hinge; dormer casements use the vertical column rul
 
 The two existing frame IDs retain their metadata. Two hidden window IDs add an
 owner with facing/open/powered metadata and a metadata-0 helper. The clipboard is
-one item. Fresh Automatic has 326 IDs, 167 visible variants and 354 recipes;
-Iron Age has 60 recipes. Hybrid has 577 visible variants and 2,182 recipes.
+one item. Fresh Automatic has 326 IDs, 167 visible variants and 353 recipes;
+Iron Age has 59 recipes. Hybrid has 577 visible variants and 2,181 recipes.
 The non-ticking bench is the only tile entity; clipboard-presence state changes
 preserve its inventory and jobs. Chunk update tags omit that private inventory.
 
@@ -536,6 +536,25 @@ canonical drops use the existing typed-part path. No new registry identities or
 recipes are needed. Ordinary wall/window cells can suppress only generated gable
 parts; other roof geometry still fails obstruction checks.
 
+### Bench-owned clipboard
+
+Placement and a one-time migration supply the tool in slot 27. Chunk-load
+callbacks queue migration until the provider has published the chunk; the checks
+share construction's existing per-tick work budget. The bench's UUID
+survives unloading and borrowing; an empty slot does not create a replacement.
+Binding preserves tool options when the drawing stays the same. Empty-hand sneak
+use borrows it, normal item use returns it, and the ordinary slot also works.
+The standalone recipe and Make clipboard action are removed. Recipe reachability
+includes acquiring the tool from a craftable bench; registration stays unchanged.
+
+Bench removal writes retirement UUIDs to the overworld's existing roof saved data.
+It removes online players' matching tools and clears the bench tool slot before
+dropping materials. Inventory and dropped-item callbacks check retirement in
+constant time, including after reload or dimension travel; stored copies expire
+when retrieved. No chest, chunk or roof survey is added. Legacy drawing-bound
+clipboards are retired with their old drawing, while a replacement bench's owned
+tool remains valid. Roof geometry and drawing persistence are independent.
+
 ### Clipboard gable windows
 
 RoofFeature type 5 records a gable end, cross-roof position, bottom course and hinge.
@@ -547,5 +566,5 @@ separate operation. The column search is bounded by the drawing's 64-feature lim
 
 Gable windows use the existing hidden window owner/helper IDs and canonical full-depth
 window items. Material bills, escrow, drops, chunk synchronization and link repair
-are shared with dormers. Counts remain 326 IDs, 167 visible variants and 354 recipes
+are shared with dormers. Counts remain 326 IDs, 167 visible variants and 353 recipes
 in fresh Automatic. No new scan, tile entity or rendering path is introduced.

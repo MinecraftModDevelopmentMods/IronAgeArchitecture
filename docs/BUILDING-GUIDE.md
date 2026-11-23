@@ -3,7 +3,7 @@
 Permanent building components for the Iron Age series, starting on Minecraft 1.10.2 Forge.
 Architecture runs independently of Iron Age Furniture.
 
-Version 0.1.16.110021 contains raw and limewashed cob blocks,
+Version 0.1.17.110021 contains raw and limewashed cob blocks,
 stairs and slabs; modular wattle-and-daub walls in all six vanilla woods; and smooth
 thatch, slate and clay tile roofs with automatic corners and separate ridge caps, plus jettied-storey walls,
 timber floors, support brackets, hanging clay tiles, openable leaded windows, and brick and
@@ -30,8 +30,8 @@ frame; its soft earthen surface continues around the corners and into the reveal
 Smart cob is available in Automatic and Hybrid. It stays registered in Manual so
 existing smart-cob buildings remain readable. `blocks.smartCob` enables the family
 and requires `blocks.cob`; timber framing and windows can be disabled independently.
-It belongs to both era palettes. With fresh Automatic settings, the kit has 354
-recipes; selecting Iron Age alone leaves 60, including the shared workbench and full floors.
+It belongs to both era palettes. With fresh Automatic settings, the kit has 353
+recipes; selecting Iron Age alone leaves 59, including the shared workbench and full floors.
 
 The Smart Thatch Preview puts joined, faceted roofs over the three cob cottages.
 New window styles and half-depth cob pieces remain later work.
@@ -66,10 +66,16 @@ walk around it, then return to build when you are happy.
 
 ### Take the clipboard with you
 
-Paper above any plank makes one reusable clipboard. The bench can make it from
-those same supplies with **Make clipboard**, placing it in the separate tool slot.
-Take it out, or put an existing clipboard into the slot to link it to this roof.
-Using it on a bench also links it. The drawing remains saved with the roof.
+The bench comes with its clipboard ready on top; no separate crafting is needed.
+Sneak-use an empty hand on the bench to pick it up, or take it from the tool slot
+in the bench screen. Use the clipboard on its bench to put it back. It remembers
+your selected tool and options while you carry it.
+
+Each clipboard belongs to its bench. Breaking that bench removes its clipboard,
+including a borrowed copy in a player's inventory. Dropped copies disappear too;
+a copy stored elsewhere is retired and disappears when retrieved. The roof and
+its drawing remain saved. A replacement bench selects that drawing and comes
+with its own clipboard. Existing benches get a clipboard when they next load.
 
 Use the clipboard in the air to choose a tool; sneak-use in the air always opens
 its controls. Point at the roof or visible ghost and use it to place a feature.

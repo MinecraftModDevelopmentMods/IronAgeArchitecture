@@ -94,6 +94,7 @@ final class RecipeProbe {
                 if(available&&reachable.add(key(recipe.getRecipeOutput()))) progress=true;
             }
         }
+        if(ArchitectureBlocks.ARCHITECTS_WORKBENCH!=null&&reachable.contains(key(new ItemStack(ArchitectureBlocks.ARCHITECTS_WORKBENCH))))reachable.add(key(new ItemStack(ArchitectureBlocks.ROOF_CLIPBOARD)));
         int count=0;
         for(ItemStack stack:ArchitectureBlocks.visibleStacks()) {boolean allowed=EraCatalog.canCraft(stack);require(reachable.contains(key(stack))==allowed,"Unreachable or excluded item "+stack);if(allowed) count++;}
         return count;

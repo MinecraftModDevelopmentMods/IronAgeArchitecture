@@ -50,8 +50,9 @@ inside the wall tops, or across them, and put the bench on the floor. Choose a p
 raise the roof, adjust each overhang and let the eaves drop over the wall edge.
 Choose traditional ties, room-height collars or an open vault.
 
-Make a clipboard with paper above a plank, or use the bench's clipboard button.
-Take it from its slot and walk around your personal preview. Add openable roof
+Every bench comes with its clipboard ready on top. Sneak-use an empty hand to
+take it, or lift it from the tool slot. Use it on the bench to put it back.
+The clipboard is removed when its bench is broken. Walk around your personal preview. Add openable roof
 windows, gabled or wide shed dormers, or turn either roof side into a mansard.
 Choose the timber, leading, wall finish and covering for each feature. Undo and redo
 let you try changes before committing to them.

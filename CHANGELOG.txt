@@ -23,6 +23,10 @@ styles so the attic can have proper opening windows in its end walls.
 - Deconstruction can be cancelled and carries on after a reload.
 - Mined beams drop their planks where you break them, rather than putting them
   straight into your inventory.
+- The architect's bench now comes with its clipboard ready to pick up. Sneak-use
+  an empty hand to take it and use it on the bench to put it back.
+- Removed Make clipboard and its separate recipe. Breaking the bench removes
+  its clipboard; the roof and saved drawing stay.
 
 0.1.16.110021 - Alpha
 
