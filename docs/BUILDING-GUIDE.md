@@ -79,13 +79,13 @@ with its own clipboard. Existing benches get a clipboard when they next load.
 
 Use the clipboard in the air to choose a tool; sneak-use in the air always opens
 its controls. Point at the roof or visible ghost and use it to place a feature.
-Sneak-use on a feature selects it. The controls can change the selected feature,
+The Select tool chooses an existing feature. The controls can change it,
 remove it, or undo and redo the last 32 drawing changes. Edits are shared, while
 the ghost is personal. If another player changes the drawing first, it refreshes
 before your next edit. Keep the whole affected area loaded when building.
 
 - **Window** places a flush rooflight in one uninterrupted roof plane. It must
-  clear ridges and mansard bends. Match its Roof option to the covering for the
+  clear ridges and mansard bends. Match its Rooflight option to the covering for the
   correct reveal depth. It opens outward from its top hinge by 45 degrees.
   Point at a dormer wall or gable infill to add or replace a vertical casement instead.
 - **Gabled dormer** makes a small projecting gable, one to five blocks wide.
@@ -161,12 +161,22 @@ wall. Framed daub uses that wall's wood; explicit choices use the roof timber.
 The clipboard's roof page has the same controls. If there is no supported wall
 course, Match uses limewashed cob when that material is enabled.
 
-To add a window, choose **Window** on the clipboard's features page. Choose the
-timber, raw or limewashed surround, diamond or rectangular leading, and a wall
-height of one or two sections. Point at the bottom of the opening on the gable
-wall or its preview. The half you click chooses the hinge. Keep the whole opening
-below the roof; the clipboard will tell you if it needs to move lower or nearer
-the centre. An open gable needs infill before it can hold a planned window.
+Stand near the end you want to change, then sneak-right-click in the air for settings.
+Choose **Window**, the timber, surround, leading and gable height. Click
+**Place gable window** to return to the world with its preview visible. An open
+end gains matching infill in the drawing; the other end keeps its own setting.
+Older drawings are prepared for the newer features at this point.
+
+Right-click the gable preview at the bottom of the opening. Left-click still
+mines blocks. The half you click chooses the hinge. Stay within six blocks and
+keep the whole opening below the roof. The clipboard gives feedback if you need
+to move closer, lower the window or move towards the centre. Sneak-right-click
+opens settings again, even over a block while in placement mode. The prompt stays
+visible while choosing a position.
+
+Use **Place roof window** for a flush rooflight on a sloping roof face. Its
+Rooflight option chooses the covering; gable windows use their timber, surround,
+leading and height.
 
 One click adds one column. Place neighbouring columns for a wider window, or stack
 matching sections for a taller one. Matching vertical sections share their frame

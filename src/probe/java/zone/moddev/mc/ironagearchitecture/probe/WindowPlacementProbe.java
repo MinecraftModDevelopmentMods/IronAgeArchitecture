@@ -1,0 +1,36 @@
+package zone.moddev.mc.ironagearchitecture.probe;
+
+import java.util.*;
+import java.nio.file.*;
+import net.minecraft.entity.player.*;
+import net.minecraft.init.Blocks;
+import net.minecraft.item.ItemStack;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.*;
+import net.minecraft.util.math.*;
+import net.minecraft.world.*;
+import net.minecraftforge.common.util.*;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
+import zone.moddev.mc.ironagearchitecture.*;
+import zone.moddev.mc.ironagearchitecture.roof.*;
+
+/** The user's old open-ended drawing, through preparation, preview targeting and paid build. */
+public final class WindowPlacementProbe {
+    final WorldServer world;final MinecraftServer server;final FakePlayer player;final Map<String,Object> result=new LinkedHashMap<>();ArchitectWorkbench.Desk desk;int phase,ticks;boolean finished;ItemStack board;
+    WindowPlacementProbe(WorldServer w,MinecraftServer s){world=w;server=s;player=new FakePlayer(w,new com.mojang.authlib.GameProfile(UUID.randomUUID(),"WindowTest")){@Override public void sendStatusMessage(net.minecraft.util.text.ITextComponent message){result.put("lastFeedback",message.getUnformattedText());}};if(player.connection==null)player.connection=new net.minecraft.network.NetHandlerPlayServer(s,new net.minecraft.network.NetworkManager(net.minecraft.network.EnumPacketDirection.SERVERBOUND),player);player.setGameType(GameType.SURVIVAL);}
+    public static void start(WorldServer w,MinecraftServer s){net.minecraftforge.fml.common.FMLCommonHandler.instance().bus().register(new WindowPlacementProbe(w,s));}
+    static void require(boolean ok,String message){if(!ok)throw new IllegalStateException(message);}
+    @SubscribeEvent public void tick(TickEvent.ServerTickEvent e){if(e.phase!=TickEvent.Phase.END||finished)return;try{require(++ticks<900,"window placement timed out");if(phase==0){setup();phase=1;}else if(phase==1&&!desk.active){verifyBuilt();world.saveAllChunks(true,null);finish(true,null);}}catch(Throwable ex){ex.printStackTrace();finish(false,ex.toString());}}
+    void aim(double x,double y,double z){player.setLocationAndAngles(x,y-player.getEyeHeight(),z,90,0);}
+    void click(){RoofDrafts.point(world,player,board,new BlockPos(1020,3,1003),EnumFacing.UP);}
+    void setup(){desk=WorkbenchProbe.floor(world,1000,1000,18,8,1);RoofConstruction.detect(desk);RoofPlan old=desk.drawing;old.version=1;old.alongX=true;old.gableFill[0]=old.gableFill[1]=0;RoofPlanner.solve(old);RoofData.get(world).savePlan(old);RoofData.get(world).draft(old);player.setHeldItem(EnumHand.MAIN_HAND,null);aim(1020.5,82.5,1003.5);RoofClipboards.take(desk,player,EnumHand.MAIN_HAND);board=player.getHeldItemMainhand();RoofPlan prepared=RoofDrafts.prepareWindow(world,player,board,RoofDrafts.read(world,old.id),1);require(prepared.version==2&&prepared.gableFill[1]==1&&prepared.gableFill[0]==0,"prepare only the facing open gable");require(old.version==1&&old.gableFill[1]==0,"preparing does not mutate the saved old profile");require(RoofDeconstruction.owned(desk).isEmpty(),"preparation places no blocks");
+        click();RoofPlan p=RoofDrafts.read(world,old.id);require(p.features.size()==1&&p.features.get(0).type==RoofFeature.GABLE_WINDOW,"block-use route targets the preview instead of unrelated ground");require(p.features.get(0).gableEnd==1&&p.features.get(0).y==82,"window marked at aimed gable position");require(RoofDeconstruction.owned(desk).isEmpty(),"marking remains a drawing edit");int revision=p.revision;
+        aim(1020.5,82.5,1004.5);BlockPos obstacle=new BlockPos(1019,82,1004);world.setBlockState(obstacle,Blocks.STONE.getDefaultState(),3);click();require(RoofDrafts.read(world,p.id).revision==revision,"solid obstruction prevents marking through unrelated blocks");world.setBlockToAir(obstacle);player.capabilities.allowEdit=false;click();require(RoofDrafts.read(world,p.id).revision==revision,"edit permission enforced");player.capabilities.allowEdit=true;
+        aim(1027.5,82.5,1004.5);click();require(RoofDrafts.read(world,p.id).revision==revision,"out of reach leaves drawing unchanged");aim(1020.5,84.3,1003.5);RoofFeature options=RoofFeature.read(board.getTagCompound().getCompoundTag("options"));options.height=2;board.getTagCompound().setTag("options",options.write());click();require(RoofDrafts.read(world,p.id).revision==revision,"too-high window rolls back");
+        testRooflight();player.setHeldItem(EnumHand.MAIN_HAND,board);desk.drawing=RoofDrafts.read(world,p.id);player.setPosition(1100,120,1100);RoofDesignConstruction.Quote quote=RoofDesignConstruction.quote(desk,desk.drawing,player);require(quote.error.isEmpty(),quote.error);for(ItemStack item:quote.additions.list())desk.give(item.copy());require(RoofConstruction.start(desk,player),desk.status);result.put("legacyOpenEndPreparation",true);result.put("onlyFacingGableFilled",true);result.put("previewClickFromBlockUse",true);result.put("obstructionPermissionReachAndHeight",true);
+    }
+    void testRooflight(){ArchitectWorkbench.Desk other=WorkbenchProbe.floor(world,1040,1000,8,8,1);RoofConstruction.detect(other);RoofPlan old=other.drawing;old.version=1;old.alongX=false;old.gableFill[0]=old.gableFill[1]=0;RoofPlanner.solve(old);RoofData.get(world).draft(old);player.setHeldItem(EnumHand.MAIN_HAND,null);RoofClipboards.take(other,player,EnumHand.MAIN_HAND);ItemStack tool=player.getHeldItemMainhand();RoofPlan prepared=RoofDrafts.prepareWindow(world,player,tool,RoofDrafts.read(world,old.id),2);require(prepared.version==2&&prepared.gableFill[0]==0&&prepared.gableFill[1]==0,"rooflight preparation leaves open gables alone");player.setLocationAndAngles(1041.5,88-player.getEyeHeight(),1003.5,0,90);RoofDrafts.point(world,player,tool,new BlockPos(1041,3,1003),EnumFacing.UP);RoofPlan resultPlan=RoofDrafts.read(world,old.id);result.put("rooflightError",resultPlan.error);result.put("rooflightFeatures",resultPlan.features.size());require(resultPlan.valid()&&resultPlan.features.size()==1&&resultPlan.features.get(0).type==RoofFeature.WINDOW,"explicit roof placement marks a rooflight");result.put("roofWindowPreparationAndPlacement",true);}
+    void verifyBuilt(){Map<String,RoofWindow> windows=new HashMap<>();for(RoofCell c:RoofDeconstruction.owned(desk).values())for(RoofWindow w:c.windows)windows.put(w.id,w);require(windows.size()==1,"one paid window built");RoofWindow window=windows.values().iterator().next();aim(1014.5,82.5,1003.5);require(RoofWindowController.toggle(world,window.owner,window.id,player),"new gable casement opens");require(RoofWindowController.toggle(world,window.owner,window.id,player),"new gable casement closes");result.put("paidBuildAndOpenableWindow",true);}
+    void finish(boolean passed,String error){finished=true;result.put("passed",passed);if(error!=null)result.put("error",error);result.put("runtimeSha256",System.getProperty("iaa.runtimeSha256"));try{Files.write(Paths.get(System.getProperty("iaa.receipt")),new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(result).getBytes(java.nio.charset.StandardCharsets.UTF_8));}catch(Exception ex){throw new RuntimeException(ex);}server.initiateShutdown();}
+}

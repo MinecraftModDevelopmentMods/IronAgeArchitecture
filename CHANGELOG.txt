@@ -27,6 +27,12 @@ styles so the attic can have proper opening windows in its end walls.
   an empty hand to take it and use it on the bench to put it back.
 - Removed Make clipboard and its separate recipe. Breaking the bench removes
   its clipboard; the roof and saved drawing stay.
+- Added clear gable-window and roof-window placement buttons to the clipboard.
+  Choose one, right-click the preview, then build at the bench.
+- Open gable ends gain matching infill in the drawing when preparing a window.
+  Missed clicks give guidance, and the prompt stays visible while placing.
+
+- Roof windows now accept plain slopes that were being mistaken for roof bends.
 
 0.1.16.110021 - Alpha
 

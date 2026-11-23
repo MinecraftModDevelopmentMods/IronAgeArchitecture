@@ -71,10 +71,11 @@ share their material cost, so recovered wood is paid only once; repairing that
 part of the frame needs timber again. Use **Deconstruct** at the bench to recover
 the whole roof's materials while keeping the attic floor and workbench.
 
-The clipboard's Window tool also works on the gable infill. Choose one or two
-sections high, pick the timber, finish and leading, then point at the wall where
-the window should go. Return to the bench to supply the windows and build the
-opening. These use the same outward-opening leaded casements as the wall kit.
+Stand by the gable and sneak-right-click in the air to open clipboard settings. Choose
+the height, timber, finish and leading, then **Place gable window**. Right-click
+the wall preview to mark the bottom of the window. An open end gains matching
+infill in the drawing. Use **Place roof window** for a flush rooflight. Return
+to the bench to supply the materials and build the opening. These use the same outward-opening leaded casements as the wall kit.
 
 Place a rough roof in steps, choosing its height and overhang. Smart thatch chooses
 slopes, corners and ridges from the blocks beside it. Three wheat above three sticks

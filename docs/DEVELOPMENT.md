@@ -568,3 +568,26 @@ Gable windows use the existing hidden window owner/helper IDs and canonical full
 window items. Material bills, escrow, drops, chunk synchronization and link repair
 are shared with dormers. Counts remain 326 IDs, 167 visible variants and 353 recipes
 in fresh Automatic. No new scan, tile entity or rendering path is introduced.
+
+### Explicit window placement
+
+The clipboard carries a placement mode (auto, gable or roof) in its existing item
+NBT. Preparing a gable window upgrades only the drawing, samples existing support
+contacts, and changes an open facing end to matching infill. It goes through the
+same revision, permissions and undo history as other edits. Physical profiles
+remain untouched until the bench builds the change. Rooflight preparation leaves
+open gable settings alone.
+
+RoofPlanTarget shares cached exact preview-ray targeting between the client and
+server on explicit clicks. Gable mode filters to gable walls/frames/casements and
+re-resolves block-use requests, so terrain behind a ghost does not consume the
+click. Solid obstructions, loaded chunks, range and edit permissions still apply.
+Failures are returned in the reply as well as chat, and active placement does not
+reopen settings on a missed click. The HUD reads item/reply state only: no ray,
+world survey or mesh generation runs each frame for the new prompt.
+
+Window marking requires a valid solved proposal before committing it to shared
+draft data. Plain-slope rooflights may cross an inactive mansard mesh split;
+only a real change of pitch rejects that opening. Existing prism splitting and
+saved profiles are unchanged by that validation fix. Active placement also
+opens settings on sneak block-use, while the original Select tool remains.
