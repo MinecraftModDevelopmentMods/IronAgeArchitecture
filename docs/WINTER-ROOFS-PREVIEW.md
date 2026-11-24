@@ -48,6 +48,11 @@ workbench traffic retains 224 KiB and 1.5 ms. Snapshots use a per-packet surface
 dictionary. Weather deltas coalesce briefly; player clearing is immediate.
 No chunks are forced to load and unloaded time is not simulated.
 
+Fresh Automatic registration is 327 block IDs, 167 visible variants and 353
+recipes. Iron Age survival remains at 59 recipes. Manual and Hybrid keep 473
+block IDs. The only new ID is the hidden snow helper; roofing recipes and item
+counts are unchanged.
+
 ## Verification
 
 Use fresh destinations and retain failed attempts:

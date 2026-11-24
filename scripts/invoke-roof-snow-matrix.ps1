@@ -26,7 +26,10 @@ foreach($weatherMode in $Weather){foreach($players in $Clients){foreach($layout 
   if((Get-FileHash -LiteralPath $jar).Hash.ToLowerInvariant() -ne $playerHash -or (Get-FileHash -LiteralPath $probe).Hash.ToLowerInvariant() -ne $probeHash){throw 'The candidate changed during qualification'}
   Write-Output "Starting $name"
   $parameters=@{Root=$caseRoot;SourceWorld=$(if($weatherMode -eq 'on'){$SnowWorld}else{$DryWorld});Clients=$players;Layout=$layout;Port=25679;PlayerJar=$jar;ProbeJar=$probe}
-  if($weatherMode -eq 'on'){$parameters.RoofSnow=$true}else{$parameters.SnowDisabled=$true}
+  # Keep vanilla snowfall, biome changes and thaw timing identical in both arms.
+  $parameters.RoofSnow=$true
+  $parameters.GcLog=$true
+  if($weatherMode -eq 'off'){$parameters.SnowDisabled=$true}
   $output=& "$PSScriptRoot/invoke-multiplayer-probe.ps1" @parameters
   $output | Set-Content -LiteralPath "$caseRoot/runner-output.txt"
   $result=Get-Content -LiteralPath "$caseRoot/server-result.json" -Raw | ConvertFrom-Json

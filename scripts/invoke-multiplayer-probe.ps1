@@ -85,7 +85,7 @@ try{
   if(!$Prepare -and !$launched -and (Test-Path "$Root/server-ready.json")){
    $environment=Client-Environment
    for($id=0;$id -lt $Clients;$id++){
-    $folder=Join-Path $Root ('client-'+$id.ToString('00'));New-Item -ItemType Directory -Path $folder,"$folder/mods","$folder/config" | Out-Null;Copy-Item -LiteralPath $playerJar,$probeJar -Destination "$folder/mods";if($SnowDisabled){$config+=[Environment]::NewLine+'weather {'+[Environment]::NewLine+' B:roofSnow=false'+[Environment]::NewLine+'}'}
+    $folder=Join-Path $Root ('client-'+$id.ToString('00'));New-Item -ItemType Directory -Path $folder,"$folder/mods","$folder/config" | Out-Null;Copy-Item -LiteralPath $playerJar,$probeJar -Destination "$folder/mods"
 $config | Set-Content "$folder/config/ironagearchitecture.cfg" -Encoding ascii
     $fps=if($id -eq 0){60}else{10}
     "pauseOnLostFocus:false`nshowInventoryAchievementHint:false`nrenderDistance:6`nguiScale:1`nfancyGraphics:false`nclouds:false`nmaxFps:$fps`nenableVsync:false`nsoundCategory_master:0.0`n" | Set-Content "$folder/options.txt" -Encoding ascii
