@@ -37,6 +37,9 @@ when weather is disabled. No recipes or creative items are added.
 
 Versioned chunk data holds the sparse roof index, snow depth, progress and
 immutable surface descriptors. Loading does not survey roofs or build meshes.
+The final unload save uses an immutable snapshot keyed weakly by its chunk:
+Forge can fire the unload event before asking for the chunk's saved data.
+Progress changes mark the chunk for saving even before its next depth stage.
 Old roofs are indexed in small queued batches; empty storage sections are skipped
 and a mutable scan position avoids allocating a block position for every voxel.
 Rendering, collision and targeting use cached, clipped local geometry.
