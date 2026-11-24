@@ -591,3 +591,9 @@ draft data. Plain-slope rooflights may cross an inactive mansard mesh split;
 only a real change of pitch rejects that opening. Existing prism splitting and
 saved profiles are unchanged by that validation fix. Active placement also
 opens settings on sneak block-use, while the original Select tool remains.
+
+## Winter roof preview
+
+See [WINTER-ROOFS-PREVIEW.md](WINTER-ROOFS-PREVIEW.md) for snow storage, geometry,
+tick and packet budgets, runtime probes and the matched weather matrix.
+The 0.1.18 player candidate is local; publication remains a separate step.

@@ -48,7 +48,23 @@ public final class RoofSnowProbe {
             BlockPos entityAt=at.add(106,0,0);halo(entityAt);world.setBlockState(entityAt,ArchitectureBlocks.ROOFS.get(0).getDefaultState(),3);require(SnowRuntime.setLevel(world,entityAt,1),"entity test frosting");net.minecraft.entity.passive.EntityPig pig=new net.minecraft.entity.passive.EntityPig(world);pig.setPosition(entityAt.getX()+.5,entityAt.getY()+1.1,entityAt.getZ()+.5);world.spawnEntity(pig);require(!SnowRuntime.setLevel(world,entityAt,9),"growth defers around an entity");require(SnowRuntime.state(world).at(entityAt).level==1,"deferred growth rolls back");world.removeEntity(pig);require(SnowRuntime.setLevel(world,entityAt,9),"growth resumes when clear");result.put("entityClearance",true);
             for(EnumFacing facing:EnumFacing.HORIZONTALS){BlockPos smartAt=at.add(112+facing.getHorizontalIndex()*3,0,0);world.getChunkFromBlockCoords(smartAt);halo(smartAt);world.setBlockState(smartAt,ArchitectureBlocks.SMART_THATCH.getDefaultState().withProperty(SmartThatchBlock.FACING,facing),3);require(SnowRuntime.setLevel(world,smartAt,9),"smart thatch snow "+facing);require(!SnowRuntime.view(world,smartAt).pieces.isEmpty(),"smart snow view");}result.put("smartThatchFacings",4);
             BlockPos border=new BlockPos(4992,80,4992);world.getChunkFromBlockCoords(border);world.setBlockState(border,ArchitectureBlocks.ROOFS.get(0).getDefaultState(),2);int loaded=world.getChunkProvider().getLoadedChunkCount();require(!SnowSurface.available(world,border),"border fixture has missing neighbours");require(!SnowRuntime.setLevel(world,border,9),"incomplete border retains its previous profile");require(loaded==world.getChunkProvider().getLoadedChunkCount(),"weather survey never loads neighbours");result.put("noForcedChunks",true);
-            SnowRuntime.setLevel(world,at,9);server.saveAllWorlds(false);result.put("savedDepth",9);result.put("snowTransitions",SnowRuntime.transitions);result.put("maxWeatherWorkMs",SnowRuntime.maxWorkNanos/1e6);finish(null);}
+            SnowRuntime.setLevel(world,at,9);chunkUnloadOrder();server.saveAllWorlds(false);result.put("savedDepth",9);result.put("snowTransitions",SnowRuntime.transitions);result.put("maxWeatherWorkMs",SnowRuntime.maxWorkNanos/1e6);finish(null);}
+    }
+    void chunkUnloadOrder(){
+        net.minecraft.world.chunk.Chunk chunk=world.getChunkFromBlockCoords(at);
+        SnowRuntime.Events events=new SnowRuntime.Events();
+        net.minecraft.nbt.NBTTagCompound before=new net.minecraft.nbt.NBTTagCompound();
+        events.save(new net.minecraftforge.event.world.ChunkDataEvent.Save(chunk,before));
+        require(before.getCompoundTag("ironagearchitecture_roof_snow").getTagList("snow",10).tagCount()>0,"ordinary chunk save contains snow");
+        events.unload(new net.minecraftforge.event.world.ChunkEvent.Unload(chunk));
+        net.minecraft.nbt.NBTTagCompound after=new net.minecraft.nbt.NBTTagCompound();
+        events.save(new net.minecraftforge.event.world.ChunkDataEvent.Save(chunk,after));
+        require(after.getCompoundTag("ironagearchitecture_roof_snow").getTagList("snow",10).tagCount()>0,"save after unload retains snow ownership");
+        events.load(new net.minecraftforge.event.world.ChunkDataEvent.Load(chunk,after));
+        events.loaded(new net.minecraftforge.event.world.ChunkEvent.Load(chunk));
+        require(SnowRuntime.state(world).at(at).level==9,"unloaded chunk restores its depth");
+        require(!SnowRuntime.view(world,at.up()).pieces.isEmpty(),"unloaded chunk restores helper geometry");
+        result.put("saveAfterUnload",true);
     }
     void finish(String error){done=true;result.put("roofSnowProbe",true);result.put("passed",error==null);if(error!=null)result.put("error",error);result.put("runtimeSha256",System.getProperty("iaa.runtimeSha256"));try{Files.write(Paths.get(System.getProperty("iaa.receipt")),new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(result).getBytes(java.nio.charset.StandardCharsets.UTF_8));}catch(Exception ex){throw new RuntimeException(ex);}server.initiateShutdown();}
 }

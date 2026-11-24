@@ -32,6 +32,10 @@ foreach($weatherMode in $Weather){foreach($players in $Clients){foreach($layout 
   if($weatherMode -eq 'off'){$parameters.SnowDisabled=$true}
   $output=& "$PSScriptRoot/invoke-multiplayer-probe.ps1" @parameters
   $output | Set-Content -LiteralPath "$caseRoot/runner-output.txt"
+  $ownership=& node "$PSScriptRoot/audit-roof-snow.cjs" "$caseRoot/server/world"
+  $ownershipCode=$LASTEXITCODE
+  $ownership | Set-Content -LiteralPath "$caseRoot/snow-audit.json"
+  if($ownershipCode -ne 0){throw 'Saved snow ownership audit failed'}
   $result=Get-Content -LiteralPath "$caseRoot/server-result.json" -Raw | ConvertFrom-Json
   $rows.Add([pscustomobject]@{Name=$name;Passed=$result.passed;PerformancePassed=$result.steadyPerformanceTargetMet;Phases=$result.phases;SnowTransitions=$result.snowTransitions;SnowBytes=$result.snowBytes;MaxSnowWorkMs=$result.maxSnowWorkMs})
   Save-Matrix $false
