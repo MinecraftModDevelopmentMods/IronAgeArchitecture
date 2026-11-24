@@ -23,7 +23,9 @@ public final class SnowSurface {
     public List<double[][]> faces(){List<double[][]> out=new ArrayList<>();for(int i=0;i<data.length;){int count=data[i++];double[][] p=new double[count][3];for(int k=0;k<count;k++)for(int a=0;a<3;a++)p[k][a]=data[i++]/32.0;out.add(p);}return out;}
     public static SnowSurface of(List<double[][]> faces){List<Integer> out=new ArrayList<>();for(double[][] face:faces){List<int[]> points=new ArrayList<>();for(double[] p:face){int[] q={(int)Math.round(p[0]*32),(int)Math.round(p[1]*32),(int)Math.round(p[2]*32)};if(points.isEmpty()||!Arrays.equals(points.get(points.size()-1),q))points.add(q);}if(points.size()>1&&Arrays.equals(points.get(0),points.get(points.size()-1)))points.remove(points.size()-1);if(points.size()<3)continue;out.add(points.size());for(int[] p:points)for(int q:p)out.add(Math.max(0,Math.min(32,q)));}int[] packed=new int[out.size()];for(int i=0;i<packed.length;i++)packed[i]=out.get(i);return new SnowSurface(packed);}
     public static boolean candidate(IBlockState s){return s.getBlock() instanceof RoofBlock||SmartThatchBlock.owner(s)||s.getBlock() instanceof RoofFrameBlock;}
+    public static boolean available(World world,BlockPos pos){if(!world.isBlockLoaded(pos))return false;IBlockState s=world.getBlockState(pos);return !(s.getBlock() instanceof RoofBlock||SmartThatchBlock.owner(s))||world.isAreaLoaded(pos.add(-2,0,-2),pos.add(2,0,2),false);}
     public static SnowSurface at(World world,BlockPos pos){
+        if(!available(world,pos))return EMPTY;
         IBlockState state=world.getBlockState(pos);List<double[][]> faces=new ArrayList<>();
         if(SmartThatchBlock.owner(state)){for(ThatchGeometry.Face f:((SmartThatchBlock)state.getBlock()).mesh(world,pos).faces){if(f.surface&&f.normal[1]>.01)faces.add(f.vertices);}}
         else if(state.getBlock() instanceof RoofBlock){
