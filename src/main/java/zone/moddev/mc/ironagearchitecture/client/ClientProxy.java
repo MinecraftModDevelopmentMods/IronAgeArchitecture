@@ -32,6 +32,8 @@ import net.minecraft.util.ResourceLocation;
 public final class ClientProxy extends CommonProxy {
     @Override public zone.moddev.mc.ironagearchitecture.roof.RoofCell roofCell(net.minecraft.world.IBlockAccess access,net.minecraft.util.math.BlockPos pos){net.minecraft.world.World world=access instanceof net.minecraft.world.World?(net.minecraft.world.World)access:Minecraft.getMinecraft().world;return world==null?null:zone.moddev.mc.ironagearchitecture.roof.RoofData.get(world).at(world,pos);}
     @Override public boolean clipboardPoint(net.minecraft.item.ItemStack stack,net.minecraft.entity.player.EntityPlayer player){return WorkbenchClient.pointClipboard(stack,player);}
+    @Override public zone.moddev.mc.ironagearchitecture.weather.SnowView snowView(net.minecraft.world.IBlockAccess access,net.minecraft.util.math.BlockPos pos){net.minecraft.world.World w=access instanceof net.minecraft.world.World?(net.minecraft.world.World)access:Minecraft.getMinecraft().world;return zone.moddev.mc.ironagearchitecture.weather.SnowRuntime.view(w,pos);}
+    @Override public void snowSnapshot(zone.moddev.mc.ironagearchitecture.weather.SnowNetwork.Snapshot p){Minecraft.getMinecraft().addScheduledTask(()->{net.minecraft.world.World w=Minecraft.getMinecraft().world;if(w!=null&&w.provider.getDimension()==p.dimension)zone.moddev.mc.ironagearchitecture.weather.SnowRuntime.receive(w,p.x,p.z,p.first,p.nodes);});}
     @Override public void clipboardScreen(net.minecraft.item.ItemStack stack){Minecraft.getMinecraft().displayGuiScreen(new RoofClipboardScreen(stack));}
     @Override public Object roofGui(net.minecraft.entity.player.EntityPlayer p,zone.moddev.mc.ironagearchitecture.roof.ArchitectWorkbench.Desk d){return new WorkbenchClient.Screen(p,d);}
     @Override public void roofReply(zone.moddev.mc.ironagearchitecture.roof.RoofNetwork.Reply r){Minecraft.getMinecraft().addScheduledTask(()->WorkbenchClient.reply(r));}
@@ -194,13 +196,15 @@ public final class ClientProxy extends CommonProxy {
             event.getModelRegistry().putObject(inventory,new RoofBakedModel(event.getModelRegistry().getObject(inventory),block,
                     block.getDefaultState(),Minecraft.getMinecraft().getTextureMapBlocks().getAtlasSprite(texture)));
         }
+            SnowBakedModel.clear();
+        for(Block block:ArchitectureBlocks.REGISTERED)if(block instanceof zone.moddev.mc.ironagearchitecture.block.RoofBlock||block instanceof zone.moddev.mc.ironagearchitecture.block.SmartThatchBlock||block instanceof zone.moddev.mc.ironagearchitecture.roof.RoofFrameBlock||block==ArchitectureBlocks.ROOF_SNOW)for(IBlockState state:block.getBlockState().getValidStates()){ModelResourceLocation key=new ModelResourceLocation(block.getRegistryName(),variant(state));IBakedModel base=event.getModelRegistry().getObject(key);if(base!=null)event.getModelRegistry().putObject(key,new SnowBakedModel(base));}
     }
     private static GutterItem[] gutterItems() {
         return new GutterItem[]{ArchitectureBlocks.GUTTER, ArchitectureBlocks.GUTTER_OUTLET};
     }
 
     @SubscribeEvent public void stitch(TextureStitchEvent.Pre event) {
-        event.getMap().registerSprite(new ResourceLocation("minecraft:blocks/glass_silver"));event.getMap().registerSprite(new ResourceLocation("minecraft:blocks/iron_block"));
+        event.getMap().registerSprite(new ResourceLocation("ironagearchitecture:blocks/snow_frost"));event.getMap().registerSprite(new ResourceLocation("minecraft:blocks/snow"));event.getMap().registerSprite(new ResourceLocation("minecraft:blocks/glass_silver"));event.getMap().registerSprite(new ResourceLocation("minecraft:blocks/iron_block"));
         event.getMap().registerSprite(new ResourceLocation("minecraft:blocks/planks_big_oak"));
         if (!ArchitectureBlocks.FIREPLACES.isEmpty()) for (String material : new String[]{
                 "brick", "stonebrick", "hardened_clay_stained_orange", "stone_slab_top", "magma", "fire_layer_0"})

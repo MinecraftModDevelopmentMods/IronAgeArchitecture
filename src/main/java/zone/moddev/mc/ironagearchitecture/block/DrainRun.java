@@ -59,9 +59,9 @@ public final class DrainRun {
 
     static Port port(IBlockState state,World world,BlockPos pos,boolean output){zone.moddev.mc.ironagearchitecture.roof.RoofPart part=output?zone.moddev.mc.ironagearchitecture.roof.RoofGutters.outlet(world,pos):null;if(part!=null){double depth=part.data[4]==0?DrainGeometry.WALL:part.data[4]==1?DrainGeometry.HALF:DrainGeometry.OUTER;return new Port(EnumFacing.DOWN,part.facing,0,depth);}return port(state,output);}
     public static boolean canDrip(IBlockState state, World world, BlockPos pos) {
-        if (!world.isRaining()) return false;
+        if (!world.isRaining() && !zone.moddev.mc.ironagearchitecture.weather.SnowRuntime.meltAvailable(world)) return false;
         BlockPos inlet = exposedInletForDrip(state, world, pos);
-        return inlet != null && world.isRainingAt(inlet.up());
+        return inlet != null && (world.isRainingAt(inlet.up()) || zone.moddev.mc.ironagearchitecture.weather.SnowRuntime.melting(world,inlet));
     }
 
     @Nullable

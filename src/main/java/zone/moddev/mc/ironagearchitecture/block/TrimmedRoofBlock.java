@@ -26,7 +26,7 @@ public class TrimmedRoofBlock extends RoofBlock {
     }
 
     @Override protected BlockStateContainer createBlockState() {
-        return new BlockStateContainer(this, FACING, RIGHT);
+        return new net.minecraftforge.common.property.ExtendedBlockState(this,new net.minecraft.block.properties.IProperty<?>[]{FACING, RIGHT},new net.minecraftforge.common.property.IUnlistedProperty<?>[]{zone.moddev.mc.ironagearchitecture.weather.SnowView.PROPERTY});
     }
 
     @Override public IBlockState getActualState(IBlockState state, IBlockAccess world, BlockPos pos) { return state; }

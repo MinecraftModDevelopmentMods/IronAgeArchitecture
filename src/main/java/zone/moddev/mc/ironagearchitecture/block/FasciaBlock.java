@@ -36,7 +36,7 @@ public final class FasciaBlock extends TrimmedRoofBlock {
     }
 
     @Override protected BlockStateContainer createBlockState() {
-        return new BlockStateContainer(this, FACING, FITTING, ENDS);
+        return new net.minecraftforge.common.property.ExtendedBlockState(this,new net.minecraft.block.properties.IProperty<?>[]{FACING, FITTING, ENDS},new net.minecraftforge.common.property.IUnlistedProperty<?>[]{zone.moddev.mc.ironagearchitecture.weather.SnowView.PROPERTY});
     }
     @Override public IBlockState getStateFromMeta(int meta) {
         int fitting = meta >> 2 & 3;

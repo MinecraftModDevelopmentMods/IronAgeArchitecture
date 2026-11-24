@@ -16,7 +16,7 @@ public final class RidgeBlock extends RoofBlock {
     }
     public static final PropertyEnum<End> ENDS = PropertyEnum.create("ends",End.class);
     public RidgeBlock(String materialKey) { super(true,materialKey); setDefaultState(getDefaultState().withProperty(ENDS,End.SINGLE)); }
-    @Override protected BlockStateContainer createBlockState() { return new BlockStateContainer(this,FACING,ENDS); }
+    @Override protected BlockStateContainer createBlockState() { return new net.minecraftforge.common.property.ExtendedBlockState(this,new net.minecraft.block.properties.IProperty<?>[]{FACING,ENDS},new net.minecraftforge.common.property.IUnlistedProperty<?>[]{zone.moddev.mc.ironagearchitecture.weather.SnowView.PROPERTY}); }
     private boolean connects(IBlockAccess world, BlockPos pos, EnumFacing facing) {
         IBlockState other = world.getBlockState(pos);
         if (!(other.getBlock() instanceof RoofBlock)) return false;

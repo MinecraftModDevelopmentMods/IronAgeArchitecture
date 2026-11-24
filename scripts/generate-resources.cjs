@@ -6,6 +6,7 @@ const ns = 'ironagearchitecture';
 const assets = `src/main/resources/assets/${ns}`;
 const check = process.argv.includes('--check');
 const expected = new Map();
+expected.set(`${assets}/textures/blocks/snow_frost.png`,require('./snow-frost.cjs')());
 const json = (file, value) => expected.set(`${assets}/${file}.json`, JSON.stringify(value, null, 2) + '\n');
 const model = (name, value) => json(`models/block/${name}`, value);
 const item = (name, parent) => json(`models/item/${name}`, {parent:`${ns}:block/${parent}`});
@@ -15,6 +16,8 @@ const woods = ['oak','spruce','birch','jungle','acacia','dark_oak'];
 const names = ['Oak','Spruce','Birch','Jungle','Acacia','Dark Oak'];
 const facings = {north:0,east:90,south:180,west:270};
 const shapes = ['straight','inner_left','inner_right','outer_left','outer_right'];
+state('roof_snow',{'normal':{model:`${ns}:roof_snow`}});
+model('roof_snow',{parent:'minecraft:block/block',textures:{particle:'minecraft:blocks/snow'},elements:[]});
 const lang = {'itemGroup.ironagearchitecture':'Iron Age Architecture',
   'itemGroup.ironagearchitecture.iron_age':'Iron Age',
   'itemGroup.ironagearchitecture.late_medieval_tudor':'Late Medieval & Tudor'};
@@ -73,6 +76,7 @@ for (const [key, text] of Object.entries({
   'floor.quarter':'Two quarter floors side by side make one half floor.',
   'floor.l':'Craft alone to recover three quarter floors.',
   'bracket.reach':'One full bracket makes two halves; two halves rejoin.',
+  'roof.weather':'Exposed roofs gather snow in cold weather. Clear it with a shovel.',
   'roof.ridge':'Cut two slopes vertically for four ridge caps.',
   'roof.slope':'Two ridge caps side by side make one roof slope.',
   'clay.fascia':'Place facing uphill for a timber edge along the low side.',
@@ -324,7 +328,7 @@ for(const name of [...woods.map(wood=>`beam_${wood}`),'clay_tile','clay_tile_cap
 }
 for (const [file,content] of expected) {
   const dest=path.join(root,file);
-  if (check) { if (!fs.existsSync(dest)||fs.readFileSync(dest,'utf8')!==content) failures.push(file); }
+  if (check) { if (!fs.existsSync(dest)||(Buffer.isBuffer(content)?!fs.readFileSync(dest).equals(content):fs.readFileSync(dest,'utf8')!==content)) failures.push(file); }
   else {fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,content);}
 }
 // Validate all local parents and texture references, including inherited slots.

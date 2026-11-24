@@ -99,6 +99,21 @@ ridge caps; Manual keeps the individual pieces. Existing configurations retain t
 roof IDs so saved roofs keep their appearance. Leave `building.retainLegacyThatchIds`
 enabled for worlds containing those older roofs.
 
+## Snow and winter weather
+
+Exposed thatch, slate and clay roofs gather snow in cold weather, including roofs built
+at the architect's workbench. It starts as a light dusting, then builds through eight
+depths towards a full block over about a Minecraft day of continuous snowfall.
+
+Snow stays after a cold storm. Warm conditions and strong nearby light melt it slowly.
+Point at the snow and shovel it away to leave the roof intact. Short icicles appear
+beneath snowy edges, and deep snow can occasionally slide onto clear ground below.
+Slides do not hurt anyone or damage the building.
+
+The server's weather settings control the rate, maximum depth, icicles and slides.
+Snow is separate from the roof materials, so it does not change the workbench bill
+or the wood recovered when a beam is removed.
+
 ## Smart timber walls
 
 Build the wall, add doors and windows, and let smart wattle and daub arrange the timber.

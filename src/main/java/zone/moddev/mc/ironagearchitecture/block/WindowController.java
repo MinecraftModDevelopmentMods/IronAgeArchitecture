@@ -43,7 +43,7 @@ public final class WindowController {
             WindowBlock block=(WindowBlock)state.getBlock();BlockPos leaf=pos.offset(state.getValue(WindowBlock.FACING));
             if(!world.isBlockLoaded(leaf)){message(player,"blocked");return false;}
             if(open) {
-                if(!world.isAirBlock(leaf)&&!owns(world,leaf,pos)){message(player,"blocked");return false;}
+                zone.moddev.mc.ironagearchitecture.weather.SnowRuntime.clearLooseIn(world,leaf);if(!world.isAirBlock(leaf)&&!owns(world,leaf,pos)){message(player,"blocked");return false;}
                 if(!state.getValue(WindowBlock.OPEN)&&!world.checkNoEntityCollision(WindowGeometry.sweep(block.right,state.getValue(WindowBlock.FACING),block.back).offset(pos))){
                     message(player,"blocked");return false;
                 }

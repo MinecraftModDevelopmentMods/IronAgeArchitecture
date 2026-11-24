@@ -36,6 +36,7 @@ hint.ironagearchitecture.floor.full=Two full floors vertically make four half fl
 hint.ironagearchitecture.floor.quarter=Two quarter floors side by side make one half floor.
 hint.ironagearchitecture.floor.l=Craft alone to recover three quarter floors.
 hint.ironagearchitecture.bracket.reach=One full bracket makes two halves; two halves rejoin.
+hint.ironagearchitecture.roof.weather=Exposed roofs gather snow in cold weather. Clear it with a shovel.
 hint.ironagearchitecture.roof.ridge=Cut two slopes vertically for four ridge caps.
 hint.ironagearchitecture.roof.slope=Two ridge caps side by side make one roof slope.
 hint.ironagearchitecture.clay.fascia=Place facing uphill for a timber edge along the low side.

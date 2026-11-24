@@ -36,7 +36,7 @@ public final class RoofWindowController {
                 List<AxisAlignedBB> sweep=RoofWindowGeometry.sweepBoxes(original.slice(at));if(sweep.isEmpty())continue;
                 if(!w.isBlockLoaded(at)){message(player,"The window's swing reaches an unloaded chunk.");return false;}
                 RoofCell base=next.containsKey(at.toLong())?next.get(at.toLong()):all.get(at.toLong());
-                if(base==null&&!w.isAirBlock(at)){message(player,"Clear the window's swing first.");if(power&&open)remember(w,target,false);return false;}
+                zone.moddev.mc.ironagearchitecture.weather.SnowRuntime.clearLooseIn(w,at);if(base==null&&!w.isAirBlock(at)){message(player,"Clear the window's swing first.");if(power&&open)remember(w,target,false);return false;}
                 for(AxisAlignedBB a:sweep){AxisAlignedBB box=a.expand(.021,.021,.021);if(base!=null)for(AxisAlignedBB b:RoofMeshes.get(base,0).boxes)if(box.intersectsWith(b)){message(player,"Clear the neighbouring roof from the window's swing.");remember(w,target,false);return false;}for(Entity entity:w.getEntitiesWithinAABB(Entity.class,box.offset(at)))if(!entity.isDead&&!entity.noClip&&entity.canBeCollidedWith()){message(player,"Move clear of the window's swing.");if(power&&open)remember(w,target,true);return false;}}
             }
 

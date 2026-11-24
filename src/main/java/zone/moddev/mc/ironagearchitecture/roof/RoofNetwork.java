@@ -22,7 +22,7 @@ public final class RoofNetwork {
     private static final class Pending {boolean replace;final Map<Long,RoofCell> cells=new LinkedHashMap<>();}
     private static final Map<EntityPlayerMP,LinkedHashMap<Long,Pending>> DIRTY=new WeakHashMap<>();
     public static final java.util.concurrent.atomic.AtomicLong encodedBytes=new java.util.concurrent.atomic.AtomicLong(),decodedBytes=new java.util.concurrent.atomic.AtomicLong(),decodedCells=new java.util.concurrent.atomic.AtomicLong();
-    private static final int TICK_BYTES=256*1024;
+    private static final int TICK_BYTES=224*1024;
     private static int rotation;
     private static final Map<EntityPlayerMP,ArrayDeque<Snapshot>> OUT=new WeakHashMap<>();
     private static final Map<EntityPlayerMP,Long> LAST=new WeakHashMap<>();
@@ -89,7 +89,7 @@ public final class RoofNetwork {
         @SubscribeEvent public void logout(net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerLoggedOutEvent e){DIRTY.remove(e.player);OUT.remove(e.player);LAST.remove(e.player);}
         @SubscribeEvent public void tick(TickEvent.ServerTickEvent e){
             if(e.phase!=TickEvent.Phase.END||DIRTY.isEmpty())return;
-            long end=System.nanoTime()+2000000;int budget=0;List<EntityPlayerMP> players=new ArrayList<>(DIRTY.keySet());Collections.rotate(players,-(rotation++%players.size()));
+            long end=System.nanoTime()+1500000;int budget=0;List<EntityPlayerMP> players=new ArrayList<>(DIRTY.keySet());Collections.rotate(players,-(rotation++%players.size()));
             for(EntityPlayerMP p:players){
                 if(p.connection==null){DIRTY.remove(p);OUT.remove(p);continue;}
                 LinkedHashMap<Long,Pending> pending=DIRTY.get(p);ArrayDeque<Snapshot> packets=OUT.computeIfAbsent(p,k->new ArrayDeque<>());

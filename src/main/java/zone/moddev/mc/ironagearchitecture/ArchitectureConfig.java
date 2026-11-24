@@ -5,6 +5,8 @@ import net.minecraftforge.common.config.Configuration;
 
 /** Complete content-family switches. Framed panels require the cob family. */
 public final class ArchitectureConfig {
+    public static boolean roofSnow=true,roofIcicles=true,roofSlides=true;
+    public static int snowAccumulateSeconds=150,snowMeltSeconds=150,snowMaxLayers=8;
     public static boolean cob, smartCob, frames, thatch, slate, windows, clayTiles, fireplaces, architectsWorkbench;
     public static BuildingMode buildingMode = BuildingMode.AUTOMATIC;
     public static boolean retainLegacyWallIds;
@@ -42,6 +44,12 @@ public final class ArchitectureConfig {
         net.minecraftforge.common.config.Property legacyThatch=config.get("building","retainLegacyThatchIds",existingConfig,
             "Keep the original thatch slope and ridge IDs for existing roofs. Existing configs default to true; fresh Automatic setups omit them. Do not disable for worlds containing those pieces. Match the server settings. Restart required.");
         legacyThatch.setRequiresMcRestart(true);retainLegacyThatchIds=legacyThatch.getBoolean();
+        roofSnow=config.getBoolean("roofSnow","weather",true,"Snow follows Architecture roof surfaces. The hidden snow ID remains registered when disabled.");
+        roofIcicles=config.getBoolean("icicles","weather",true,"Decorative icicles beneath snowy roof edges.");
+        roofSlides=config.getBoolean("snowSlides","weather",true,"Occasional harmless slides onto clear supported ground.");
+        snowAccumulateSeconds=config.getInt("accumulationSeconds","weather",150,10,3600,"Seconds of loaded snowfall per eighth-block stage; frosting begins after about a minute.");
+        snowMeltSeconds=config.getInt("meltSeconds","weather",150,10,3600,"Seconds of loaded warm conditions or strong block light per melting stage.");
+        snowMaxLayers=config.getInt("maxSnowLayers","weather",8,1,8,"Maximum snow depth in eighths of a block.");
         if (config.hasChanged()) config.save();
     }
 }

@@ -5,6 +5,8 @@ param(
  [ValidateSet('together','spread')][string]$Layout='together',
  [switch]$Prepare,
  [switch]$RoofJobs,
+ [switch]$RoofSnow,
+ [switch]$SnowDisabled,
  [switch]$RoofDesign,
  [int]$Port=25676,
  [ValidateRange(0,16)][int]$NetworkThreads=0,
@@ -35,6 +37,7 @@ New-Item -ItemType Directory -Path $Root,"$Root/server","$Root/server/mods","$Ro
 Copy-Item -LiteralPath $SourceWorld -Destination "$Root/server/world" -Recurse
 foreach($file in @('forge-1.10.2-12.18.3.2511-universal.jar','minecraft_server.1.10.2.jar','libraries')){Copy-Item -LiteralPath "$template/$file" -Destination "$Root/server" -Recurse}
 $config="building {`n S:mode=automatic`n B:retainLegacyWallIds=false`n B:retainLegacyThatchIds=true`n}"
+if($SnowDisabled){$config+=[Environment]::NewLine+'weather {'+[Environment]::NewLine+' B:roofSnow=false'+[Environment]::NewLine+'}'}
 $config | Set-Content "$Root/server/config/ironagearchitecture.cfg" -Encoding ascii
 Copy-Item -LiteralPath $playerJar,$probeJar -Destination "$Root/server/mods"
 'eula=true' | Set-Content "$Root/server/eula.txt" -Encoding ascii
@@ -61,10 +64,12 @@ function Client-Environment {
 $case=[ordered]@{Started=(Get-Date).ToUniversalTime().ToString('o');Players=$Clients;Layout=$Layout;Prepare=[bool]$Prepare;PlayerSha256=$digest;ProbeSha256=$probeDigest;ServerHeapMiB=2048;ServerProcessors=4;ServerCpuMask='0x55';ClientHeapMiB=1536;ClientProcessors=2;ClientCpuMask='0xffff00';ViewDistance=6;Transport='TCP loopback; separate native Forge processes';SourceWorld=$SourceWorld}
 $case | ConvertTo-Json | Set-Content "$Root/case.json"
 $case['ServerNetworkThreads']=if($NetworkThreads){$NetworkThreads}else{'Netty default'}
+$case['RoofSnow']=[bool]$RoofSnow;$case['SnowDisabled']=[bool]$SnowDisabled
 $case['RoofJobs']=[bool]($RoofJobs -or $RoofDesign);$case['RoofDesign']=[bool]$RoofDesign
 $case['ViewDistance']=$ViewDistance;$case['ReconnectRounds']=$Reconnects;$case['FlightRecording']=[bool]$Profile;$case['GCLogging']=[bool]($Profile -or $GcLog)
 $case | ConvertTo-Json | Set-Content "$Root/case.json"
 $serverArgs=@('-Xmx2G','-XX:ActiveProcessorCount=4','-Djava.awt.headless=true','-Diaa.probe=true','-Diaa.mpServer=true',('-Diaa.mpRoot='+$Root),('-Diaa.runtimeSha256='+$digest),('-Diaa.mpClients='+$Clients),('-Diaa.mpSpread='+($Layout -eq 'spread').ToString().ToLowerInvariant()),'-jar','forge-1.10.2-12.18.3.2511-universal.jar','nogui')
+if($RoofSnow){$serverArgs=@('-Diaa.mpSnow=true')+$serverArgs}
 if($RoofDesign){$serverArgs=@('-Diaa.mpRoofDesign=true','-Diaa.mpRoofJobs=true')+$serverArgs}
 if($RoofJobs){$serverArgs=@('-Diaa.mpRoofJobs=true')+$serverArgs}
 if($Prepare){$serverArgs=@('-Diaa.mpPrepare=true')+$serverArgs}
@@ -80,7 +85,8 @@ try{
   if(!$Prepare -and !$launched -and (Test-Path "$Root/server-ready.json")){
    $environment=Client-Environment
    for($id=0;$id -lt $Clients;$id++){
-    $folder=Join-Path $Root ('client-'+$id.ToString('00'));New-Item -ItemType Directory -Path $folder,"$folder/mods","$folder/config" | Out-Null;Copy-Item -LiteralPath $playerJar,$probeJar -Destination "$folder/mods";$config | Set-Content "$folder/config/ironagearchitecture.cfg" -Encoding ascii
+    $folder=Join-Path $Root ('client-'+$id.ToString('00'));New-Item -ItemType Directory -Path $folder,"$folder/mods","$folder/config" | Out-Null;Copy-Item -LiteralPath $playerJar,$probeJar -Destination "$folder/mods";if($SnowDisabled){$config+=[Environment]::NewLine+'weather {'+[Environment]::NewLine+' B:roofSnow=false'+[Environment]::NewLine+'}'}
+$config | Set-Content "$folder/config/ironagearchitecture.cfg" -Encoding ascii
     $fps=if($id -eq 0){60}else{10}
     "pauseOnLostFocus:false`nshowInventoryAchievementHint:false`nrenderDistance:6`nguiScale:1`nfancyGraphics:false`nclouds:false`nmaxFps:$fps`nenableVsync:false`nsoundCategory_master:0.0`n" | Set-Content "$folder/options.txt" -Encoding ascii
     $args=@('-Xmx1536M','-XX:ActiveProcessorCount=2',('-Djava.library.path='+(Join-Path $slime 'natives')),'-Diaa.probe=true','-Diaa.mpClient=true',('-Diaa.mpId='+$id),('-Diaa.mpPort='+$Port),('-Diaa.mpFps='+$fps),('-Diaa.mpViewDistance='+$ViewDistance),('-Diaa.mpRoot='+$Root),('-Diaa.mpClientDir='+$folder),('-Diaa.runtimeSha256='+$digest),'-cp',$environment.Classpath,'net.minecraft.launchwrapper.Launch','--tweakClass','net.minecraftforge.fml.common.launcher.FMLTweaker','--username',('IAAMP'+$id.ToString('00')),'--version','1.10.2','--gameDir',$folder,'--assetsDir',$environment.Assets,'--assetIndex','1.10','--uuid',([Guid]::NewGuid().ToString('N')),'--accessToken','0','--userType','legacy','--versionType','release','--width','640','--height','360')

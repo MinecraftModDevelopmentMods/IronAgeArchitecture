@@ -1,3 +1,16 @@
+0.1.18.110021 - Local preview
+
+I've started giving the roofs a proper winter coat. Snow follows the thatch,
+slate and clay rather than sitting on them as a row of square white blocks.
+
+- A light dusting builds into deeper snow during prolonged snowfall.
+- Snow stays in the cold and slowly melts in warmer conditions or strong light.
+- Shovel the snow away without taking the roof apart.
+- Added short icicles and occasional harmless slides onto clear ground below.
+- Opening a casement clears loose snow from its swing.
+- Snow has its own saved state and does not affect the roof's material bill.
+- Added server settings for the snow rate, depth and optional effects.
+
 0.1.17.110021 - Local preview
 
 I've added gable windows to the architect's clipboard, using the existing leaded

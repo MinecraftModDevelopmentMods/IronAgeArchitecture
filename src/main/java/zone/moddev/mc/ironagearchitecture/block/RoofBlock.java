@@ -38,9 +38,11 @@ public class RoofBlock extends BlockHorizontal {
         setDefaultState(state.getPropertyKeys().contains(SHAPE) ? state.withProperty(SHAPE, RoofShape.STRAIGHT) : state);
         setLightOpacity(0);
     }
+    @Override public void onBlockAdded(World w,BlockPos p,IBlockState s){zone.moddev.mc.ironagearchitecture.weather.SnowRuntime.edited(w,p);}
+    @Override public void breakBlock(World w,BlockPos p,IBlockState s){zone.moddev.mc.ironagearchitecture.weather.SnowRuntime.remove(w,p);super.breakBlock(w,p,s);}
     public boolean isRidge() { return ridge; }
     public String textureKey() { return ridge && "clay_tile".equals(materialKey) ? "clay_tile_cap" : materialKey; }
-    @Override protected BlockStateContainer createBlockState() { return new BlockStateContainer(this, FACING, SHAPE); }
+    @Override protected BlockStateContainer createBlockState() { return new net.minecraftforge.common.property.ExtendedBlockState(this,new net.minecraft.block.properties.IProperty<?>[]{FACING, SHAPE},new net.minecraftforge.common.property.IUnlistedProperty<?>[]{zone.moddev.mc.ironagearchitecture.weather.SnowView.PROPERTY}); }
     @Override public IBlockState getStateFromMeta(int meta) { return getDefaultState().withProperty(FACING, EnumFacing.getHorizontal(meta & 3)); }
     @Override public int getMetaFromState(IBlockState state) { return state.getValue(FACING).getHorizontalIndex(); }
     @Override public int damageDropped(IBlockState state) { return 0; }
@@ -72,12 +74,13 @@ public class RoofBlock extends BlockHorizontal {
     public boolean capNorth(IBlockState state) { return true; }
     public boolean capSouth(IBlockState state) { return true; }
     public List<AxisAlignedBB> collision(IBlockState state) { return RoofGeometry.boxes(geometryShape(state), ridge, state.getValue(FACING)); }
+    @Override public boolean canRenderInLayer(IBlockState s,net.minecraft.util.BlockRenderLayer l){return l==net.minecraft.util.BlockRenderLayer.SOLID||l==net.minecraft.util.BlockRenderLayer.CUTOUT_MIPPED;}
     @Override public boolean isOpaqueCube(IBlockState state) { return false; }
     @Override public boolean isFullCube(IBlockState state) { return false; }
     @Override public boolean isSideSolid(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) { return side == EnumFacing.DOWN; }
     @Nullable @Override public AxisAlignedBB getCollisionBoundingBox(IBlockState state, World world, BlockPos pos) { return NULL_AABB; }
     @Override public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos) { return new AxisAlignedBB(0,0,0,1,ridge ? .5 : 1,1); }
-    @Override public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB mask, List<AxisAlignedBB> boxes, @Nullable Entity entity) {
+    @Override public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB mask, List<AxisAlignedBB> boxes, @Nullable Entity entity) {for(AxisAlignedBB snowBox:zone.moddev.mc.ironagearchitecture.weather.SnowView.at(world,pos).boxes())addCollisionBoxToList(pos,mask,boxes,snowBox);
         for (AxisAlignedBB box : collision(getActualState(state,world,pos))) addCollisionBoxToList(pos,mask,boxes,box);
     }
     @Nullable @Override public RayTraceResult collisionRayTrace(IBlockState state, World world, BlockPos pos, Vec3d start, Vec3d end) {
@@ -89,9 +92,11 @@ public class RoofBlock extends BlockHorizontal {
                 closest = hit; distance = start.squareDistanceTo(hit.hitVec);
             }
         }
-        return closest;
+        return zone.moddev.mc.ironagearchitecture.weather.SnowView.at(world,pos).trace(pos,start,end,closest);
     }
     @Override public boolean shouldSideBeRendered(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) { return true; }
     @Override public IBlockState withRotation(IBlockState state, Rotation rotation) { return state.withProperty(FACING,rotation.rotate(state.getValue(FACING))); }
     @Override public IBlockState withMirror(IBlockState state, Mirror mirror) { return withRotation(state,mirror.toRotation(state.getValue(FACING))); }
+    @Override public IBlockState getExtendedState(IBlockState s,IBlockAccess w,BlockPos p){return ((net.minecraftforge.common.property.IExtendedBlockState)s).withProperty(zone.moddev.mc.ironagearchitecture.weather.SnowView.PROPERTY,zone.moddev.mc.ironagearchitecture.weather.SnowView.at(w,p));}
+    @Override public int getPackedLightmapCoords(IBlockState s,IBlockAccess w,BlockPos p){return zone.moddev.mc.ironagearchitecture.weather.SnowView.at(w,p).pieces.isEmpty()?super.getPackedLightmapCoords(s,w,p):SmartLighting.packed(w,p);}
 }

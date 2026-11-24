@@ -7,6 +7,7 @@ param(
     [switch]$RoofDesign,
     [switch]$Clipboard,
     [switch]$WindowPlacement,
+    [switch]$RoofSnow,
     [string]$PlayerJar,
     [string]$CitySource,
     [int]$CityHouses=64,
@@ -88,13 +89,14 @@ if($CitySource){$args=@('-Diaa.cityClient=true',('-Diaa.performanceHouses='+$Cit
 if($ColdCity){$args=@('-Diaa.cityCold=true',('-Diaa.cityTimeoutSeconds='+$CityTimeoutSeconds),('-XX:ActiveProcessorCount='+$CpuCount),('-Diaa.cityViewDistance='+$CityViewDistance))+$args}
 if($SurfaceCheck) {$args=@('-Diaa.surfacePreview=true')+$args}
 if($Clipboard){$args=@('-Diaa.clipboardPreview=true')+$args}
+if($RoofSnow){$args=@('-Diaa.roofSnowPreview=true')+$args}
 if($WindowPlacement){$args=@('-Diaa.windowPlacementPreview=true')+$args}
 if($RoofDesign){$args=@('-Diaa.roofDesignPreview=true',('-XX:ActiveProcessorCount='+$CpuCount))+$args}
 if($Workbench){$args=@('-Diaa.workbenchPreview=true')+$args}
 if($ThatchInteraction){$args=@('-Diaa.thatchInteraction=true')+$args}
 Push-Location $Runtime
 try {
-    if($ColdCity -or $Clipboard -or $WindowPlacement){
+    if($ColdCity -or $Clipboard -or $WindowPlacement -or $RoofSnow){
         $psi=[Diagnostics.ProcessStartInfo]::new($Java8);$psi.WorkingDirectory=$Runtime;$psi.UseShellExecute=$false;$psi.CreateNoWindow=$true;$psi.RedirectStandardOutput=$true;$psi.RedirectStandardError=$true;foreach($argument in $args){$psi.ArgumentList.Add($argument)}
         $game=[Diagnostics.Process]::Start($psi);$game.ProcessorAffinity=[IntPtr]0x55
         $output=[IO.File]::Open((Join-Path $Runtime 'native-client-console.log'),[IO.FileMode]::Create,[IO.FileAccess]::Write,[IO.FileShare]::ReadWrite);$errors=[IO.File]::Open((Join-Path $Runtime 'native-client-errors.log'),[IO.FileMode]::Create,[IO.FileAccess]::Write,[IO.FileShare]::ReadWrite)
@@ -103,5 +105,5 @@ try {
     if($LASTEXITCODE -ne 0) {throw "Client exited $LASTEXITCODE"}
     if(Select-String -LiteralPath 'native-client-console.log' -Pattern 'This crash report has been saved to:|StackOverflowError'){throw 'Client or integrated server reported a crash'}
     if(!(Select-String -LiteralPath 'native-client-console.log' -SimpleMatch 'IAA_CLIENT_PROBE_PASS')) {throw 'Client probe did not finish'}
-    if($WindowPlacement){Get-Content -LiteralPath 'window-placement-client.json'}elseif($Clipboard){Get-Content -LiteralPath 'clipboard-client.json'}elseif($RoofDesign){Get-Content -LiteralPath 'roof-design-client.json'}elseif($Workbench){Get-Content -LiteralPath 'workbench-client.json'}elseif($ThatchInteraction){Get-Content -LiteralPath 'thatch-interaction.json'}elseif($CitySource){Get-Content -LiteralPath 'city-client.json'}else{Get-Content -LiteralPath 'architecture-probe.json'}
+    if($RoofSnow){Get-Content -LiteralPath 'roof-snow-client.json'}elseif($WindowPlacement){Get-Content -LiteralPath 'window-placement-client.json'}elseif($Clipboard){Get-Content -LiteralPath 'clipboard-client.json'}elseif($RoofDesign){Get-Content -LiteralPath 'roof-design-client.json'}elseif($Workbench){Get-Content -LiteralPath 'workbench-client.json'}elseif($ThatchInteraction){Get-Content -LiteralPath 'thatch-interaction.json'}elseif($CitySource){Get-Content -LiteralPath 'city-client.json'}else{Get-Content -LiteralPath 'architecture-probe.json'}
 } finally {Pop-Location}

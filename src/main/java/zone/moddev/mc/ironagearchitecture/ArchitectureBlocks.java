@@ -48,6 +48,7 @@ public final class ArchitectureBlocks {
     public static RoofTimberItem ROOF_TIMBER;
     public static RoofClipboardItem ROOF_CLIPBOARD;
     public static RoofWindowBlock ROOF_WINDOW,ROOF_WINDOW_PART;
+    public static zone.moddev.mc.ironagearchitecture.weather.RoofSnowBlock ROOF_SNOW;
 
     public static int variants(Block block) {
         if(block instanceof SmartCobBlock)return 2;
@@ -95,6 +96,7 @@ public final class ArchitectureBlocks {
         VISIBLE.add(block);
     }
     public static void register() {
+        ROOF_SNOW=block(new zone.moddev.mc.ironagearchitecture.weather.RoofSnowBlock(),"roof_snow");
         if (ArchitectureConfig.cob) for (String finish : FINISHES) {
             Block full = block(new CobBlock(), finish);
             item(full, new EraItemBlock(full));

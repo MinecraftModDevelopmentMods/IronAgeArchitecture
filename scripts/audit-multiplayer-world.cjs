@@ -6,7 +6,7 @@ const base=chunks(source),after=chunks(world),level=nbt.read(path.join(source,'l
 const nibble=(v,i)=>(v[i>>1]>>((i&1)*4))&15;
 function state(l,s,i){return [s.Blocks.v[i]+(s.Add?nibble(s.Add.v,i)*256:0),nibble(s.Data.v,i)];}
 function at(x,y,z){let l=after.get((x>>4)+','+(z>>4));if(!l)return [0,0];let s=l.Sections.v.items.find(s=>s.Y.v===(y>>4));return s?state(l,s,((y&15)<<8)|((z&15)<<4)|(x&15)):[0,0];}
-let checked=0,blockChanges=0,legacyHelpers=0,removedLegacyHelpers=0,reusedUndersides=0;for(let l of base.values())for(let s of l.Sections.v.items)for(let i=0;i<4096;i++){let [id,meta]=state(l,s,i);if(!(registry.get(id)||'').startsWith('ironagearchitecture:'))continue;let x=l.xPos.v*16+(i&15),z=l.zPos.v*16+((i>>4)&15),y=s.Y.v*16+(i>>8),actual=at(x,y,z);if(registry.get(id)==='ironagearchitecture:smart_thatch_part'){legacyHelpers++;if(actual[0]===0)removedLegacyHelpers++;else if(actual[0]===id&&actual[1]===8)reusedUndersides++;else if(actual[0]!==id)blockChanges++;continue;}checked++;if(actual[0]!==id||actual[1]!==meta)blockChanges++;}
+let checked=0,blockChanges=0,legacyHelpers=0,removedLegacyHelpers=0,reusedUndersides=0;for(let l of base.values())for(let s of l.Sections.v.items)for(let i=0;i<4096;i++){let [id,meta]=state(l,s,i);if(!(registry.get(id)||'').startsWith('ironagearchitecture:'))continue;let x=l.xPos.v*16+(i&15),z=l.zPos.v*16+((i>>4)&15),y=s.Y.v*16+(i>>8),actual=at(x,y,z);if(registry.get(id)==='ironagearchitecture:roof_snow')continue;if(registry.get(id)==='ironagearchitecture:smart_thatch_part'){legacyHelpers++;if(actual[0]===0)removedLegacyHelpers++;else if(actual[0]===id&&actual[1]===8)reusedUndersides++;else if(actual[0]!==id)blockChanges++;continue;}checked++;if(actual[0]!==id||actual[1]!==meta)blockChanges++;}
 const expected=new Map(),districts=[[11,11],[2,2],[20,2],[2,19],[20,19],[11,2],[11,19],[2,11],[20,11],[6,6]];
 for(let player=0;player<cfg.Players;player++){
  let px=cfg.Layout==='spread'?32+districts[player][0]*16:176+(player%5)*8,pz=cfg.Layout==='spread'?32+districts[player][1]*16:208+Math.floor(player/5)*8;
@@ -28,7 +28,7 @@ if(cfg.RoofDesign){const declared=JSON.parse(fs.readFileSync(path.join(root,'roo
 function matches(wanted,name,meta){return wanted&&wanted[0]===name&&(name==='ironagearchitecture:smart_daub_full_oak'?(meta&12)===(wanted[1]<<2):name==='ironagearchitecture:smart_thatch'?meta<4:meta===wanted[1]);}
 const added={},unexpected=[];for(let l of after.values())for(let s of l.Sections.v.items)if(s.Y.v>=6)for(let i=0;i<4096;i++){
  let [id,meta]=state(l,s,i),name=registry.get(id)||'';if(!name.startsWith('ironagearchitecture:'))continue;added[name]=(added[name]||0)+1;
- if(name==='ironagearchitecture:smart_thatch_part')continue;
+ if(name==='ironagearchitecture:smart_thatch_part'||name==='ironagearchitecture:roof_snow')continue;
  let key=[l.xPos.v*16+(i&15),s.Y.v*16+(i>>8),l.zPos.v*16+((i>>4)&15)].join(','),wanted=expected.get(key);
  if(!matches(wanted,name,meta))unexpected.push({position:key,name,meta});
 }

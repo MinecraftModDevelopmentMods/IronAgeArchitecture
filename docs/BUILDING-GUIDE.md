@@ -579,3 +579,26 @@ Thatch and timber-bearing walls burn; plain daub, cob and slate do not. There is
 See [development instructions](DEVELOPMENT.md) for builds, Eclipse and disposable runtime checks.
 This is an early alpha. Automated checks and manual visual/gameplay review are recorded separately.
 The Rye Eaves Preview shows lined and exposed eaves on neighbouring cottages.
+
+## Snow on roofs
+
+Build the roof normally. In cold, exposed places, snowfall adds a dusting after about
+a minute, then deeper snow at roughly 150-second intervals. A full block takes about
+20 minutes of continuous snowfall while the area is loaded. No time is added while
+the chunks are unloaded. Biome temperature, height, shelter and strong block light
+determine where it can settle; this does not add a separate seasons system.
+
+Left-click the snow to clear that local covering. A shovel returns snowballs; hands
+and other tools clear it without a drop. The first dusting has no snowball drop.
+Clear the covering before mining the roof beneath it. Changing the roof shape
+shakes loose snow from the affected piece. Window casements brush aside
+loose snow in their swing. Snow cannot seal a chimney outlet.
+
+Short icicles are decorative. Occasional slides transfer a small patch to supported,
+empty ground or an existing snow layer. An obstructed route or an unloaded border
+stops the slide. They cannot damage the house, hurt creatures or bury an entity.
+
+Under `weather` in the server config, `roofSnow`, `icicles` and `snowSlides`
+control the effects. `accumulationSeconds` and `meltSeconds` default to 150;
+`maxSnowLayers` defaults to 8. Restart after changing the config. Existing roofing
+and its recipes are unchanged. There are no extra roofing parts to collect.
