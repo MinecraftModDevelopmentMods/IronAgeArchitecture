@@ -80,3 +80,28 @@ visual review and the player's gameplay acceptance are separate.
 
 Candidate hashes, final receipts and any remaining limitations are recorded with
 the delivered preview after qualification.
+
+## Local results
+
+The player candidate is SHA-256
+`7ba59f116a7b283c9e00df5aa51ad9701619463f77be0f1300d19eb3b927ee54`,
+from runtime source `4186733`. The final multiplayer probe is `89896723…844c6caf`
+from `5d4f24d`. The 175 unit tests, resource/package/Eclipse checks, 13 packaged
+runtime configurations and native cottage checks passed on this player binary.
+
+All twelve final multiplayer cases passed their runtime and saved ownership
+checks. Every saved world had zero orphan snow helpers and zero missing owners.
+The final receipts are in
+`D:/IronAgeArchitecture/manual-testing/roof-snow-0.1.18-matrix/qualified-final`.
+
+Building phases achieved 19.76–20 TPS, with p95 ticks below 40 ms. That meets the
+defined steady-play target, but it is not stall-free acceptance: the widest snowy
+case had a 2,513 ms building tick, including 1,785 ms of GC. The largest weather
+batch took 120 ms elapsed. Cold loading and travel also have long ticks. These
+limits remain visible in the delivered qualification report; beta performance
+and manual gameplay acceptance are still pending.
+
+The earlier `ae4038…631dc9` candidate was rejected after a disk audit found lost
+ownership on unloaded chunks. Its failed audit and the red save-order regression
+are retained. The corrected candidate passed that regression and the full city
+disk audits. Earlier runtime passes do not qualify the rejected JAR.
