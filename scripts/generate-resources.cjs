@@ -6,6 +6,7 @@ const ns = 'ironagearchitecture';
 const assets = `src/main/resources/assets/${ns}`;
 const check = process.argv.includes('--check');
 const expected = new Map();
+expected.set(`${assets}/textures/blocks/snow_frost.png`,require('./snow-frost.cjs')());
 const json = (file, value) => expected.set(`${assets}/${file}.json`, JSON.stringify(value, null, 2) + '\n');
 const model = (name, value) => json(`models/block/${name}`, value);
 const item = (name, parent) => json(`models/item/${name}`, {parent:`${ns}:block/${parent}`});
@@ -15,6 +16,8 @@ const woods = ['oak','spruce','birch','jungle','acacia','dark_oak'];
 const names = ['Oak','Spruce','Birch','Jungle','Acacia','Dark Oak'];
 const facings = {north:0,east:90,south:180,west:270};
 const shapes = ['straight','inner_left','inner_right','outer_left','outer_right'];
+state('roof_snow',{'normal':{model:`${ns}:roof_snow`}});
+model('roof_snow',{parent:'minecraft:block/block',textures:{particle:'minecraft:blocks/snow'},elements:[]});
 const lang = {'itemGroup.ironagearchitecture':'Iron Age Architecture',
   'itemGroup.ironagearchitecture.iron_age':'Iron Age',
   'itemGroup.ironagearchitecture.late_medieval_tudor':'Late Medieval & Tudor'};
@@ -34,8 +37,8 @@ model('architects_workbench',{parent:'minecraft:block/block',textures:{particle:
 const bench=expected.get(`${assets}/models/block/architects_workbench.json`);const withClipboard=JSON.parse(bench);withClipboard.elements.push({from:[2,16.0625,3],to:[12,16.5625,12],faces:benchFace('#wood')},{from:[2.5,16.59375,3.5],to:[11.5,16.625,11.5],faces:benchFace('#paper')});model('architects_workbench_clipboard',withClipboard);
 item('architects_workbench','architects_workbench');
 lang[`tile.${ns}.architects_workbench.name`]=`Architect's Workbench`;
-lang[`hint.${ns}.workbench.place`]='Place on a full timber attic floor to plan a roof, gable infill and dormers.';
-lang[`hint.${ns}.workbench.materials`]='Check the material bill, supply the bench and build or rework the changed sections.';
+lang[`hint.${ns}.workbench.place`]='Place on a full timber attic floor. Comes with a clipboard; sneak-use an empty hand to take it.';
+lang[`hint.${ns}.workbench.materials`]='Build or repair from the bill; Deconstruct recovers the roof materials.';
 lang[`hint.${ns}.roof_timber.use`]=`Supply an architect's workbench to build or repair a roof frame.`;
 lang[`hint.${ns}.roof_timber.craft`]='One matching plank above one stick makes two timber units.';
 for(let wood=0;wood<6;wood++){
@@ -73,6 +76,7 @@ for (const [key, text] of Object.entries({
   'floor.quarter':'Two quarter floors side by side make one half floor.',
   'floor.l':'Craft alone to recover three quarter floors.',
   'bracket.reach':'One full bracket makes two halves; two halves rejoin.',
+  'roof.weather':'Exposed roofs gather snow in cold weather. Clear it with a shovel.',
   'roof.ridge':'Cut two slopes vertically for four ridge caps.',
   'roof.slope':'Two ridge caps side by side make one roof slope.',
   'clay.fascia':'Place facing uphill for a timber edge along the low side.',
@@ -324,7 +328,7 @@ for(const name of [...woods.map(wood=>`beam_${wood}`),'clay_tile','clay_tile_cap
 }
 for (const [file,content] of expected) {
   const dest=path.join(root,file);
-  if (check) { if (!fs.existsSync(dest)||fs.readFileSync(dest,'utf8')!==content) failures.push(file); }
+  if (check) { if (!fs.existsSync(dest)||(Buffer.isBuffer(content)?!fs.readFileSync(dest).equals(content):fs.readFileSync(dest,'utf8')!==content)) failures.push(file); }
   else {fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,content);}
 }
 // Validate all local parents and texture references, including inherited slots.

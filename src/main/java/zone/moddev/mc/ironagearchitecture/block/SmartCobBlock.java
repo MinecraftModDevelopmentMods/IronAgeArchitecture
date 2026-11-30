@@ -47,7 +47,7 @@ public final class SmartCobBlock extends Block {
     @Override public void addCollisionBoxToList(IBlockState state,World world,BlockPos pos,AxisAlignedBB query,List<AxisAlignedBB> boxes,@Nullable Entity entity){for(AxisAlignedBB box:IronAgeArchitecture.proxy.cobProfile(world,pos).boxes())addCollisionBoxToList(pos,query,boxes,box);}
     @Override public RayTraceResult collisionRayTrace(IBlockState state,World world,BlockPos pos,Vec3d start,Vec3d end){return SmartCobMesh.trace(view(world,pos),pos,start,end);}
     @Override public void onBlockAdded(World world,BlockPos pos,IBlockState state){SmartCobEvents.changed(world,pos);}
-    @Override public void neighborChanged(IBlockState state,World world,BlockPos pos,Block changed){if(!SmartThatchBlock.roof(changed.getDefaultState()))SmartCobEvents.changed(world,pos);}
+    @Override public void neighborChanged(IBlockState state,World world,BlockPos pos,Block changed){if(!SmartCobPlanner.detachedCover(changed.getDefaultState()))SmartCobEvents.changed(world,pos);}
     @Override public void breakBlock(World world,BlockPos pos,IBlockState state){SmartCobEvents.changed(world,pos);super.breakBlock(world,pos,state);}
     @Override public ItemStack getPickBlock(IBlockState state,RayTraceResult hit,World world,BlockPos pos,net.minecraft.entity.player.EntityPlayer player){return new ItemStack(this,1,damageDropped(state));}
 }

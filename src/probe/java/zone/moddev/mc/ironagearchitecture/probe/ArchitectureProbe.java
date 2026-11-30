@@ -45,7 +45,7 @@ import net.minecraft.util.Rotation;
 
 /** Disposable packaged-runtime verification mod. Never part of the player jar. */
 @Mod(modid="ironagearchitectureprobe",name="Architecture Verification",version="1",acceptableRemoteVersions="*",
-        dependencies="required-after:ironagearchitecture@[0.1.16.110021]")
+        dependencies="required-after:ironagearchitecture@[0.1.18.110021]")
 public final class ArchitectureProbe {
     @SidedProxy(clientSide="zone.moddev.mc.ironagearchitecture.probe.ClientProbe",serverSide="zone.moddev.mc.ironagearchitecture.probe.ProbeProxy")
     public static ProbeProxy proxy;
@@ -55,8 +55,14 @@ public final class ArchitectureProbe {
         if(!Boolean.getBoolean("iaa.probe")) return;
         MinecraftServer server=FMLCommonHandler.instance().getMinecraftServerInstance();
         WorldServer world=server.worldServerForDimension(0);
+        if(Boolean.getBoolean("iaa.roofSnowCity")){RoofSnowCityProbe.start(world,server);return;}
+        if(Boolean.getBoolean("iaa.roofSnowPreview"))return;
+        if(Boolean.getBoolean("iaa.roofSnowProbe")){RoofSnowProbe.start(world,server,Boolean.getBoolean("iaa.roofSnowReload"));return;}
         if(Boolean.getBoolean("iaa.roofCityPrepare")){RoofCityProbe.start(world,server);return;}
-        if(Boolean.getBoolean("iaa.roofDesignPreview"))return;
+        if(Boolean.getBoolean("iaa.roofDesignPreview")||Boolean.getBoolean("iaa.clipboardPreview")||Boolean.getBoolean("iaa.windowPlacementPreview"))return;
+        if(Boolean.getBoolean("iaa.windowPlacementProbe")){WindowPlacementProbe.start(world,server);return;}
+        if(Boolean.getBoolean("iaa.clipboardProbe")){ClipboardProbe.start(world,server);return;}
+        if(Boolean.getBoolean("iaa.roofUsabilityProbe")){RoofUsabilityProbe.start(world,server);return;}
         if(Boolean.getBoolean("iaa.roofDesignProbe")){RoofDesignProbe.start(world,server);return;}
         if(Boolean.getBoolean("iaa.workbenchPreview"))return;
         if(Boolean.getBoolean("iaa.workbenchProbe")){WorkbenchProbe.start(world,server);return;}

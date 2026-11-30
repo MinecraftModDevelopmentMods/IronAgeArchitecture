@@ -308,6 +308,30 @@ diagnosis. Flight recording substantially affected pauses in the observed Java 8
 runs, so keep those recordings separate from final gameplay timings. Slow-tick
 receipts include server-thread CPU time as well as elapsed time. -Reconnects 3
 exercises four login bursts per client without restarting the server.
+Use `-QueueDiagnostics` to record what each player is waiting for during login
+and travel. Each sample includes outstanding roof packets, snow updates, wall
+surveys and retries. The server also logs threads that take over 150 ms to reach
+a JVM safepoint. Failed workload stages write their final queue counts.
+For a snowy-city comparison, `-RoofSnow -WeatherWindow` gives both builds 45
+seconds of weather on arrival and each journey. The probe then stops the storm,
+records the queues and waits for every packet to drain and every client to match
+the server. Those checks share the stage's original three-minute deadline.
+Snow and thaw still run throughout construction.
+When several test suites share the host, `-BackgroundClientHeapMiB 896` lowers
+the heap limit for the offscreen clients. The visible client still has 1,536 MiB.
+The server defaults to 2 GiB. Pass `-ServerHeapMiB 4096` for a 4 GiB run.
+Keep the client limits fixed when comparing server heaps. With `-GcLog` the
+header of the server GC log records the heap limit the JVM actually used.
+For diagnostic recordings, `-ProfileSettings` selects a JFR settings file
+when used with `-Profile`.
+For autosave measurements, pass `-SaveTiming` on both runs. The probe records
+roof and snow save callback times alongside complete server ticks in
+`save-ticks.json`. Match ticks with a world-save event at the 900-tick interval
+to compare normal autosaves. Anvil queues chunk compression and region writes
+on its file I/O thread after the callbacks.
+If the Windows load clients crash in `OpenAL64.dll` before joining,
+`-OmitClientAudio` lets them use the game's silent fallback. It stages a local
+copy of the graphics and input libraries in the test folder.
 The former rounded-roof save benchmark has been retired with that storage engine.
 
 `scripts/invoke-multiplayer-probe.ps1` launches a headless Forge server and 1, 5 or
@@ -463,8 +487,8 @@ rotate 45 degrees at the top hinge; dormer casements use the vertical column rul
 
 The two existing frame IDs retain their metadata. Two hidden window IDs add an
 owner with facing/open/powered metadata and a metadata-0 helper. The clipboard is
-one item. Fresh Automatic has 326 IDs, 167 visible variants and 354 recipes;
-Iron Age has 60 recipes. Hybrid has 577 visible variants and 2,182 recipes.
+one item. Fresh Automatic has 326 IDs, 167 visible variants and 353 recipes;
+Iron Age has 59 recipes. Hybrid has 577 visible variants and 2,181 recipes.
 The non-ticking bench is the only tile entity; clipboard-presence state changes
 preserve its inventory and jobs. Chunk update tags omit that private inventory.
 
@@ -494,6 +518,26 @@ between writes. A single block/light update can exceed that time slice.
 Chunk snapshots use the shared 256 KiB-per-tick estimate and two-millisecond between-packet budget, at most 64 cells and a
 16 KiB estimate per packet. Compressed encoded/decoded payload and decoded-cell
 counters support multiplayer qualification. Player JARs exclude every probe.
+Visible beams use a transient member catalogue compiled from the saved drawing;
+old prism profiles and paid cell identities are unchanged. Mining removes the
+selected member across its cells while retaining intersecting beams and coverings.
+Each touched paid timber unit can be salvaged once. Partial intersections retain
+that claim until removed or paid for again, so repair cannot recreate refunded wood
+for free. Two timber units return one matching plank; an odd unit is carried in
+world saved data until another unit is recovered. Deconstruction also returns the
+corresponding sticks and normal covering, infill and window items.
+Manual timber mining spawns normal item entities at the clicked cell, respecting
+Creative mode and doTileDrops; deconstruction still returns materials to the bench.
+
+Deconstruction snapshots actual owned fragments, checks loaded chunks and edit
+permissions, then uses the same persisted job, escrow and shared tick budget as
+construction. Cancellation returns completed salvage; restarting collects only
+remaining fragments. The floor, bench and unrelated blocks are preserved. No new
+registry IDs, tile entities or idle surveys are used. RoofUsabilityProbe checks
+hand/axe mining, paid repairs, full material conservation, cancellation and job
+reload for both legacy and typed roofs; the client probe exercises the confirmation
+dialog, recovered inventory and reconstruction through the real GUI.
+
 RoofDesignProbe exercises survival escrow, cancellation, resumption, local rework,
 window power, obstruction and helper cleanup. RoofDesignClientProbe exercises
 native bench/clipboard traffic and captures the separate five-house scene.
@@ -515,3 +559,156 @@ wood sits proud of the plaster. Geometry, collision, targeting, bills, escrow an
 canonical drops use the existing typed-part path. No new registry identities or
 recipes are needed. Ordinary wall/window cells can suppress only generated gable
 parts; other roof geometry still fails obstruction checks.
+
+### Bench-owned clipboard
+
+Placement and a one-time migration supply the tool in slot 27. Chunk-load
+callbacks queue migration until the provider has published the chunk; the checks
+share construction's existing per-tick work budget. The bench's UUID
+survives unloading and borrowing; an empty slot does not create a replacement.
+Binding preserves tool options when the drawing stays the same. Empty-hand sneak
+use borrows it, normal item use returns it, and the ordinary slot also works.
+The standalone recipe and Make clipboard action are removed. Recipe reachability
+includes acquiring the tool from a craftable bench; registration stays unchanged.
+
+Bench removal writes retirement UUIDs to the overworld's existing roof saved data.
+It removes online players' matching tools and clears the bench tool slot before
+dropping materials. Inventory and dropped-item callbacks check retirement in
+constant time, including after reload or dimension travel; stored copies expire
+when retrieved. No chest, chunk or roof survey is added. Legacy drawing-bound
+clipboards are retired with their old drawing, while a replacement bench's owned
+tool remains valid. Roof geometry and drawing persistence are independent.
+
+### Clipboard gable windows
+
+RoofFeature type 5 records a gable end, cross-roof position, bottom course and hinge.
+Older feature tags default to no gable end and keep their existing geometry.
+RoofGableWindows validates the full aperture below the roof and compiles it through
+the existing RoofWindow/WindowGeometry path. It replaces only the aperture's infill
+and framing. Matching vertical casements join transitively; adjacent columns retain
+separate operation. The column search is bounded by the drawing's 64-feature limit.
+
+Gable windows use the existing hidden window owner/helper IDs and canonical full-depth
+window items. Material bills, escrow, drops, chunk synchronization and link repair
+are shared with dormers. Counts remain 326 IDs, 167 visible variants and 353 recipes
+in fresh Automatic. No new scan, tile entity or rendering path is introduced.
+
+### Explicit window placement
+
+The clipboard carries a placement mode (auto, gable or roof) in its existing item
+NBT. Preparing a gable window upgrades only the drawing, samples existing support
+contacts, and changes an open facing end to matching infill. It goes through the
+same revision, permissions and undo history as other edits. Physical profiles
+remain untouched until the bench builds the change. Rooflight preparation leaves
+open gable settings alone.
+
+RoofPlanTarget shares cached exact preview-ray targeting between the client and
+server on explicit clicks. Gable mode filters to gable walls/frames/casements and
+re-resolves block-use requests, so terrain behind a ghost does not consume the
+click. Solid obstructions, loaded chunks, range and edit permissions still apply.
+Failures are returned in the reply as well as chat, and active placement does not
+reopen settings on a missed click. The HUD reads item/reply state only: no ray,
+world survey or mesh generation runs each frame for the new prompt.
+
+Window marking requires a valid solved proposal before committing it to shared
+draft data. Plain-slope rooflights may cross an inactive mansard mesh split;
+only a real change of pitch rejects that opening. Existing prism splitting and
+saved profiles are unchanged by that validation fix. Active placement also
+opens settings on sneak block-use, while the original Select tool remains.
+
+## Winter roof preview
+
+See [WINTER-ROOFS-PREVIEW.md](WINTER-ROOFS-PREVIEW.md) for snow storage, geometry,
+tick and packet budgets, runtime probes and the matched weather matrix.
+The 0.1.18 player candidate is local; publication remains a separate step.
+
+### Workbench covering
+
+RoofCovering quotes actual built profiles independently of the current drawing.
+It changes only bare COVER parts (or the original frame's covering metadata),
+without running the planner or dismantling the timber. A canonical paid sheet
+may span several cells; the quote and escrow charge once for that sheet.
+Already fitted sheets, including feature coverings, keep their material.
+
+Covering jobs share RoofDesignConstruction.Job, persisted escrow, cancellation,
+the bench's load queue and the global construction budget. They index the roof
+once, then validate and commit one whole paid sheet per step. The scheduler
+counts all its cells towards the shared 16-cell limit and never starts a sheet
+that would cross that limit. A sheet larger than 16 cells is rejected; normal
+planner sheets fit within it. Entity/window clearance is rechecked before each
+commit. No city survey, extra ticking block, mesh type or block ID is added.
+The job does not commit unbuilt drawing settings when covering finishes.
+
+RoofCoveringTest checks grouping and job tags. RoofDesignProbe adds six survival
+cases across current/legacy frames and all three materials, including chunk-border
+fragments, existing covering, entity clearance, exact cost, cancellation and
+restored jobs. RoofDesignClientProbe uses the actual material-selection and Apply
+roofing packets in survival, checks the quoted supply, and captures the new page.
+
+### Saved timber and infill joins
+
+The earlier dormer recess did not address every horizontal/sloping cap or saved
+profile. RoofMeshes now subtracts coplanar timber footprints from infill faces
+when compiling its cached local mesh. The cut polygons keep the infill's material,
+part index and winding. Non-overlapping surfaces are left alone, and the original
+conservative collision boxes stay in place. Saved profiles, paid parts, recipes
+and construction jobs are unchanged. This adds no world survey or per-frame work.
+
+DormerGeometryTest covers the valid pitches, three frame styles, both ridge axes
+and both dormer types. It checks block-border faces too. RoofTimberJointTest checks
+flat and sloping saved joints, exposed plaster area, exact ray targets and collision.
+For a read-only saved fixture, set IAA_ROOF_FIXTURE to a compressed NBT compound
+containing a cells list. The optional test proves the original overlap from the
+parts separately and checks the combined mesh. Its fixture is kept outside the repo.
+The client probe's IAA_DORMER_JOIN_WORLD mode opens a disposable copy supplied through
+-CitySource, captures the original house and verifies that profiles stay unchanged
+without calling the workbench. These environment variables belong to test tools;
+players do not need them.
+
+### Frame-first dormers
+
+The dormer solver now emits bare COVER footprints, just like the main roof.
+RoofFeature.cover remains serialized for compatibility and still sets the flush
+rooflight reveal; it no longer supplies a dormer covering. The clipboard directs
+dormer roofing to the bench. Existing placed covers remain untouched, and the
+construction quote inherits their material by canonical part ID during repairs.
+A complete deconstruction removes those actual parts, so rebuilding creates bare
+sections without spending recovered roofing. RoofCovering fills both families
+using the same paid-unit counting, escrow and queued work.
+
+RoofDesignTest covers older drawing choices after serialization. The runtime
+covering probe also builds both dormer types, applies roofing at the bench,
+checks preservation during repair, deconstructs and rebuilds with the recovered
+roofing still in inventory. The client probe captures a bare dormer before its
+Roofing action covers the main roof and dormers together.
+
+### Fitting an existing attic floor
+
+RoofFloorInset is an explicit bench operation. It surveys only the selected
+floor rectangle and the supporting wall course. A suitable wall-top floor is
+lowered one block and cropped to its interior; wall blocks are kept in place.
+The new drawing uses that interior rectangle with wallInset=1, keeping the roof's
+horizontal footprint and lowering its geometry and explicit feature heights.
+The old placed roof remains until the player reopens the bench and repairs it.
+
+A RoofDesignConstruction.Job stores expected floor and destination block states
+by registry name and metadata. Floor moves use the existing global 16-cell/2ms
+work target, counting both cells in a move and three for the final bench move.
+Entity clearance and destination ownership are checked before each operation.
+Unloaded or changed positions pause. Cancelled moves can be continued from their
+remaining physical pieces without paying out the same edge floor twice.
+
+The final operation moves the same Desk object, preserving inventory and its
+clipboard UUID. Only that bench's internal removal bypasses ordinary retirement
+and drops. Its old screen closes; the new position opens a normal container.
+Floor inspection is an explicit request (9), and fitting is request 10. Ordinary
+inventory updates and active-job polls do not run the new floor survey.
+
+RoofFloorInsetTest compares the old/new roof and window surfaces with an exact
+one-block shift. FloorInsetProbe covers six woods, facing/joist states, brackets,
+stairwells, an existing lower floor, walls and windows, entity/block obstructions,
+job NBT reload and cancellation, conservation, bench/clipboard retention and paid
+slate reuse during the subsequent roof rebuild. IAA_INSET_FLOOR_WORLD drives the
+client probe through the real controls on a disposable saved-house copy and
+captures matching before/after views. Runtime fixtures and source worlds are
+kept outside the repository.

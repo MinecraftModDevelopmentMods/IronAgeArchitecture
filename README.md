@@ -46,24 +46,46 @@ Cob-specific windows remain a later addition.
 ## Smart thatch
 
 The architect's workbench lets you plan a roof before building it. Lay the attic floor
-inside the wall tops, or across them, and put the bench on the floor. Choose a pitch,
+between the walls, at the same block level as their top course, and put the bench
+on it. If the floor is already on top of the walls, use **Floor > Fit floor inside**
+at the bench. It lowers the floor and bench one block and returns the edge pieces.
+Reopen the bench and rebuild the roof at its new level. Choose a pitch,
 raise the roof, adjust each overhang and let the eaves drop over the wall edge.
 Choose traditional ties, room-height collars or an open vault.
 
-Make a clipboard with paper above a plank, or use the bench's clipboard button.
-Take it from its slot and walk around your personal preview. Add openable roof
+Every bench comes with its clipboard ready on top. Sneak-use an empty hand to
+take it, or lift it from the tool slot. Use it on the bench to put it back.
+The clipboard is removed when its bench is broken. Walk around your personal preview. Add openable roof
 windows, gabled or wide shed dormers, or turn either roof side into a mansard.
-Choose the timber, leading, wall finish and covering for each feature. Undo and redo
+Choose the timber, leading and wall finish for each feature. Undo and redo
 let you try changes before committing to them.
 
 Return to the bench to check what to add, reuse and recover. Supply the materials
-and build the changed sections. Dormers include their cheeks, windows and covering;
-fit the main roof's thatch, slate or clay tiles by hand. The bench can close each gable
+and build the changed sections. Dormers include their framing, cheeks and windows.
+Their roofs start bare, just like the main roof. The clipboard leaves the covering
+to the workbench instead of choosing thatch for you.
+Once the frame is built, open **Roofing** at the bench. Choose thatch, slate or
+clay tiles, supply the displayed amount and press **Apply roofing**. It fills bare
+sections and keeps any covering already fitted. You can still fit individual
+sections by holding Smart Thatch, Slate Roof or Clay Tile Roof and clicking a
+sloping rafter or batten.
+The bench can close each gable
 with matching cob, framed daub or hanging tiles, cut to meet the roof slope.
 Choose each end separately on its gables page, or leave it open. Unchanged sections keep their
 covering and window state. Fit existing gutters to the planned fascia, and add a
 soffit underneath or choose boxed eaves. Downpipe routing remains your choice.
 The bench can be moved afterwards; the roof and its drawing remain.
+
+Breaking a timber removes the whole beam and returns matching planks. Crossings
+share their material cost, so recovered wood is paid only once; repairing that
+part of the frame needs timber again. Use **Deconstruct** at the bench to recover
+the whole roof's materials while keeping the attic floor and workbench.
+
+Stand by the gable and sneak-right-click in the air to open clipboard settings. Choose
+the height, timber, finish and leading, then **Place gable window**. Right-click
+the wall preview to mark the bottom of the window. An open end gains matching
+infill in the drawing. Use **Place roof window** for a flush rooflight. Return
+to the bench to supply the materials and build the opening. These use the same outward-opening leaded casements as the wall kit.
 
 Place a rough roof in steps, choosing its height and overhang. Smart thatch chooses
 slopes, corners and ridges from the blocks beside it. Three wheat above three sticks
@@ -86,6 +108,24 @@ Automatic uses smart thatch. Hybrid adds it alongside the original golden slopes
 ridge caps; Manual keeps the individual pieces. Existing configurations retain the old
 roof IDs so saved roofs keep their appearance. Leave `building.retainLegacyThatchIds`
 enabled for worlds containing those older roofs.
+
+## Snow and winter weather
+
+Exposed thatch, slate and clay roofs gather snow in cold weather, including roofs built
+at the architect's workbench. It starts as a light dusting, then builds through eight
+depths towards a full block over about a Minecraft day of continuous snowfall.
+
+Snow stays after a cold storm. Warm conditions and strong nearby light melt it slowly.
+Point at the snow and shovel it away to leave the roof intact. Short icicles appear
+beneath snowy edges, and deep snow can occasionally slide onto clear ground below.
+Slides do not hurt anyone or damage the building.
+
+The server's weather settings control the rate, maximum depth, icicles and slides.
+Snow is separate from the roof materials, so it does not change the workbench bill
+or the wood recovered when a beam is removed.
+
+Back up your world before updating. This version reads older roofs and snow, but
+older previews cannot read roof chunks after this version has saved them.
 
 ## Smart timber walls
 

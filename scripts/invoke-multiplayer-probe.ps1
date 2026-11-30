@@ -5,25 +5,35 @@ param(
  [ValidateSet('together','spread')][string]$Layout='together',
  [switch]$Prepare,
  [switch]$RoofJobs,
+ [switch]$RoofSnow,
+ [switch]$SnowDisabled,
  [switch]$RoofDesign,
  [int]$Port=25676,
  [ValidateRange(0,16)][int]$NetworkThreads=0,
  [string]$PlayerJar,
  [switch]$Profile,
  [switch]$GcLog,
+ [switch]$QueueDiagnostics,
+ [switch]$WeatherWindow,
  [ValidateRange(0,10)][int]$Reconnects=0,
  [ValidateRange(2,16)][int]$ViewDistance=6,
- [string]$ProbeJar
+ [string]$ProbeJar,
+ [ValidateRange(512,1536)][int]$BackgroundClientHeapMiB=1536,
+ [switch]$OmitClientAudio,
+ [ValidateRange('Positive')][int]$ServerHeapMiB=2048,
+ [string]$ProfileSettings='profile',
+ [switch]$SaveTiming
 )
 $ErrorActionPreference='Stop'
 $repo=Split-Path $PSScriptRoot -Parent
+$version=((Select-String -LiteralPath (Join-Path $repo 'gradle.properties') -Pattern '^mod_version=').Line -split '=',2)[1]
 if(Test-Path -LiteralPath (Join-Path (Split-Path $Root -Parent) 'stop-matrix.flag')){throw 'Qualification stopped at a case boundary; see stop-matrix.flag'}
 if(Test-Path -LiteralPath $Root){throw 'Use a fresh multiplayer runtime; failed cases are retained'}
 $java='C:/Users/johnb/.gradle/jdks/temurin-8-amd64-windows.2/bin/java.exe'
 $template='D:/IronAgeArchitecture/manual-testing/jetties-0.1.2-final/core'
 $gradleHome='D:/GradleCaches/minecraft-mods-shared'
 $slime=Join-Path $gradleHome 'caches/minecraftforge/forgegradle/slime-launcher/cache/net/minecraftforge/forge/1.10.2-12.18.3.2511'
-if(!$PlayerJar){$PlayerJar=Join-Path $repo 'build/libs/iron-age-architecture-0.1.16.110021.jar'}
+if(!$PlayerJar){$PlayerJar=Join-Path $repo ('build/libs/iron-age-architecture-'+$version+'.jar')}
 $playerJar=$PlayerJar
 if(!$ProbeJar){$ProbeJar=Join-Path $repo 'build/probe/architecture-probe.jar'}
 $probeJar=$ProbeJar
@@ -34,12 +44,16 @@ New-Item -ItemType Directory -Path $Root,"$Root/server","$Root/server/mods","$Ro
 Copy-Item -LiteralPath $SourceWorld -Destination "$Root/server/world" -Recurse
 foreach($file in @('forge-1.10.2-12.18.3.2511-universal.jar','minecraft_server.1.10.2.jar','libraries')){Copy-Item -LiteralPath "$template/$file" -Destination "$Root/server" -Recurse}
 $config="building {`n S:mode=automatic`n B:retainLegacyWallIds=false`n B:retainLegacyThatchIds=true`n}"
+if($SnowDisabled){$config+=[Environment]::NewLine+'weather {'+[Environment]::NewLine+' B:roofSnow=false'+[Environment]::NewLine+'}'}
 $config | Set-Content "$Root/server/config/ironagearchitecture.cfg" -Encoding ascii
 Copy-Item -LiteralPath $playerJar,$probeJar -Destination "$Root/server/mods"
 'eula=true' | Set-Content "$Root/server/eula.txt" -Encoding ascii
 "level-name=world`nonline-mode=false`nserver-ip=127.0.0.1`nserver-port=$Port`nview-distance=$ViewDistance`nallow-flight=true`nmax-players=20`nspawn-protection=0`ngamemode=1`ndifficulty=0`nmax-tick-time=60000`n" | Set-Content "$Root/server/server.properties" -Encoding ascii
 function Start-TestJvm([string]$Folder,[string[]]$JvmArgs,[long]$Mask,[string]$Name){
  $psi=[Diagnostics.ProcessStartInfo]::new($java);$psi.WorkingDirectory=$Folder;$psi.UseShellExecute=$false;$psi.CreateNoWindow=$true;$psi.WindowStyle=[Diagnostics.ProcessWindowStyle]::Hidden;$psi.RedirectStandardInput=$true;$psi.RedirectStandardOutput=$true;$psi.RedirectStandardError=$true
+ # The muted load clients share one Windows host. Use OpenAL's null output to
+ # avoid competing for its physical audio device during simultaneous startup.
+ if($Name -like 'client-*'){$psi.Environment['ALSOFT_DRIVERS']='null'}
  foreach($argument in $JvmArgs){$psi.ArgumentList.Add($argument)}
  $game=[Diagnostics.Process]::Start($psi);$game.ProcessorAffinity=[IntPtr]$Mask
  $out=[IO.File]::Open((Join-Path $Folder 'console.log'),[IO.FileMode]::Create,[IO.FileAccess]::Write,[IO.FileShare]::ReadWrite)
@@ -57,19 +71,37 @@ function Client-Environment {
  $assets='C:/Users/johnb/.gradle/caches/minecraft/assets';if((Get-FileHash "$assets/indexes/1.10.json" -Algorithm SHA1).Hash -ne $metadata.assetIndex.sha1){throw 'Asset index mismatch'}
  return [pscustomobject]@{Classpath=$classpath -join ';';Assets=$assets}
 }
-$case=[ordered]@{Started=(Get-Date).ToUniversalTime().ToString('o');Players=$Clients;Layout=$Layout;Prepare=[bool]$Prepare;PlayerSha256=$digest;ProbeSha256=$probeDigest;ServerHeapMiB=2048;ServerProcessors=4;ServerCpuMask='0x55';ClientHeapMiB=1536;ClientProcessors=2;ClientCpuMask='0xffff00';ViewDistance=6;Transport='TCP loopback; separate native Forge processes';SourceWorld=$SourceWorld}
+$case=[ordered]@{Started=(Get-Date).ToUniversalTime().ToString('o');Players=$Clients;Layout=$Layout;Prepare=[bool]$Prepare;PlayerSha256=$digest;ProbeSha256=$probeDigest;ServerHeapMiB=$ServerHeapMiB;ServerProcessors=4;ServerCpuMask='0x55';ClientHeapMiB=1536;BackgroundClientHeapMiB=$BackgroundClientHeapMiB;ClientProcessors=2;ClientCpuMask='0xffff00';ViewDistance=6;Transport='TCP loopback; separate native Forge processes';SourceWorld=$SourceWorld}
 $case | ConvertTo-Json | Set-Content "$Root/case.json"
 $case['ServerNetworkThreads']=if($NetworkThreads){$NetworkThreads}else{'Netty default'}
+$clientNatives=Join-Path $slime 'natives'
+if($OmitClientAudio){
+ $clientNatives=Join-Path $Root 'muted-client-natives'
+ New-Item -ItemType Directory -Path $clientNatives | Out-Null
+ Get-ChildItem -LiteralPath (Join-Path $slime 'natives') -File |
+   Where-Object {$_.Name -notlike 'OpenAL*.dll'} | Copy-Item -Destination $clientNatives
+}
+$case['ClientAudioDriver']=if($OmitClientAudio){'Muted; native audio omitted'}else{'OpenAL null'}
+$case['RoofSnow']=[bool]$RoofSnow;$case['SnowDisabled']=[bool]$SnowDisabled
 $case['RoofJobs']=[bool]($RoofJobs -or $RoofDesign);$case['RoofDesign']=[bool]$RoofDesign
 $case['ViewDistance']=$ViewDistance;$case['ReconnectRounds']=$Reconnects;$case['FlightRecording']=[bool]$Profile;$case['GCLogging']=[bool]($Profile -or $GcLog)
+$case['QueueDiagnostics']=[bool]$QueueDiagnostics
+if($Profile){$case['FlightRecordingSettings']=$ProfileSettings}
+$case['WeatherWindow']=[bool]$WeatherWindow
+$case['SaveTiming']=[bool]$SaveTiming
+$case['ClientLaunchSpacingMs']=1500
 $case | ConvertTo-Json | Set-Content "$Root/case.json"
-$serverArgs=@('-Xmx2G','-XX:ActiveProcessorCount=4','-Djava.awt.headless=true','-Diaa.probe=true','-Diaa.mpServer=true',('-Diaa.mpRoot='+$Root),('-Diaa.runtimeSha256='+$digest),('-Diaa.mpClients='+$Clients),('-Diaa.mpSpread='+($Layout -eq 'spread').ToString().ToLowerInvariant()),'-jar','forge-1.10.2-12.18.3.2511-universal.jar','nogui')
+$serverArgs=@(("-Xmx{0}M" -f $ServerHeapMiB),'-XX:ActiveProcessorCount=4','-Djava.awt.headless=true','-Diaa.probe=true','-Diaa.mpServer=true',('-Diaa.mpRoot='+$Root),('-Diaa.runtimeSha256='+$digest),('-Diaa.mpClients='+$Clients),('-Diaa.mpSpread='+($Layout -eq 'spread').ToString().ToLowerInvariant()),'-jar','forge-1.10.2-12.18.3.2511-universal.jar','nogui')
+if($RoofSnow){$serverArgs=@('-Diaa.mpSnow=true')+$serverArgs}
+if($WeatherWindow){$serverArgs=@('-Diaa.mpWeatherWindow=true')+$serverArgs}
+if($SaveTiming){$serverArgs=@('-Diaa.saveTiming=true')+$serverArgs}
+if($QueueDiagnostics){$serverArgs=@('-Diaa.mpQueueTrace=true','-XX:+SafepointTimeout','-XX:SafepointTimeoutDelay=150')+$serverArgs}
 if($RoofDesign){$serverArgs=@('-Diaa.mpRoofDesign=true','-Diaa.mpRoofJobs=true')+$serverArgs}
 if($RoofJobs){$serverArgs=@('-Diaa.mpRoofJobs=true')+$serverArgs}
 if($Prepare){$serverArgs=@('-Diaa.mpPrepare=true')+$serverArgs}
 if($NetworkThreads){$serverArgs=@("-Dio.netty.eventLoopThreads=$NetworkThreads")+$serverArgs}
 $serverArgs=@("-Diaa.mpReconnects=$Reconnects")+$serverArgs
-if($Profile){$serverArgs=@('-XX:+FlightRecorder',('-XX:StartFlightRecording=filename='+$Root+'/server/server.jfr,settings=profile,dumponexit=true'))+$serverArgs}
+if($Profile){$serverArgs=@('-XX:+FlightRecorder',('-XX:StartFlightRecording=filename='+$Root+'/server/server.jfr,settings='+$ProfileSettings+',dumponexit=true'))+$serverArgs}
 if($Profile -or $GcLog){$serverArgs=@('-XX:+PrintGCDetails','-XX:+PrintGCDateStamps','-XX:+PrintGCApplicationStoppedTime',('-Xloggc:'+$Root+'/server/gc.log'))+$serverArgs}
 $watch=[Diagnostics.Stopwatch]::StartNew();$connected=$false;$launched=$false;$lastSample=-1;$success=$false
 try{
@@ -79,11 +111,16 @@ try{
   if(!$Prepare -and !$launched -and (Test-Path "$Root/server-ready.json")){
    $environment=Client-Environment
    for($id=0;$id -lt $Clients;$id++){
-    $folder=Join-Path $Root ('client-'+$id.ToString('00'));New-Item -ItemType Directory -Path $folder,"$folder/mods","$folder/config" | Out-Null;Copy-Item -LiteralPath $playerJar,$probeJar -Destination "$folder/mods";$config | Set-Content "$folder/config/ironagearchitecture.cfg" -Encoding ascii
+    $folder=Join-Path $Root ('client-'+$id.ToString('00'));New-Item -ItemType Directory -Path $folder,"$folder/mods","$folder/config" | Out-Null;Copy-Item -LiteralPath $playerJar,$probeJar -Destination "$folder/mods"
+$config | Set-Content "$folder/config/ironagearchitecture.cfg" -Encoding ascii
     $fps=if($id -eq 0){60}else{10}
     "pauseOnLostFocus:false`nshowInventoryAchievementHint:false`nrenderDistance:6`nguiScale:1`nfancyGraphics:false`nclouds:false`nmaxFps:$fps`nenableVsync:false`nsoundCategory_master:0.0`n" | Set-Content "$folder/options.txt" -Encoding ascii
-    $args=@('-Xmx1536M','-XX:ActiveProcessorCount=2',('-Djava.library.path='+(Join-Path $slime 'natives')),'-Diaa.probe=true','-Diaa.mpClient=true',('-Diaa.mpId='+$id),('-Diaa.mpPort='+$Port),('-Diaa.mpFps='+$fps),('-Diaa.mpViewDistance='+$ViewDistance),('-Diaa.mpRoot='+$Root),('-Diaa.mpClientDir='+$folder),('-Diaa.runtimeSha256='+$digest),'-cp',$environment.Classpath,'net.minecraft.launchwrapper.Launch','--tweakClass','net.minecraftforge.fml.common.launcher.FMLTweaker','--username',('IAAMP'+$id.ToString('00')),'--version','1.10.2','--gameDir',$folder,'--assetsDir',$environment.Assets,'--assetIndex','1.10','--uuid',([Guid]::NewGuid().ToString('N')),'--accessToken','0','--userType','legacy','--versionType','release','--width','640','--height','360')
+    $heapMiB=if($id -eq 0){$case.ClientHeapMiB}else{$BackgroundClientHeapMiB}
+    $args=@(("-Xmx{0}M" -f $heapMiB),'-XX:ActiveProcessorCount=2',('-Djava.library.path='+$clientNatives),'-Diaa.probe=true','-Diaa.mpClient=true',('-Diaa.mpId='+$id),('-Diaa.mpPort='+$Port),('-Diaa.mpFps='+$fps),('-Diaa.mpViewDistance='+$ViewDistance),('-Diaa.mpRoot='+$Root),('-Diaa.mpClientDir='+$folder),('-Diaa.runtimeSha256='+$digest),'-cp',$environment.Classpath,'net.minecraft.launchwrapper.Launch','--tweakClass','net.minecraftforge.fml.common.launcher.FMLTweaker','--username',('IAAMP'+$id.ToString('00')),'--version','1.10.2','--gameDir',$folder,'--assetsDir',$environment.Assets,'--assetIndex','1.10','--uuid',([Guid]::NewGuid().ToString('N')),'--accessToken','0','--userType','legacy','--versionType','release','--width','640','--height','360')
     $null=Start-TestJvm $folder $args 0xffff00 ('client-'+$id.ToString('00'))
+    # The legacy native audio driver can fail during parallel context creation, even when muted.
+    # Stagger local process startup. The shared connection flag still releases every login together.
+    if($id+1 -lt $Clients){Start-Sleep -Milliseconds $case.ClientLaunchSpacingMs}
    }
    $launched=$true
   }

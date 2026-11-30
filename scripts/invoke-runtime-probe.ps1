@@ -1,6 +1,10 @@
 param(
-    [ValidateSet('core','reload','furniture','disabled','legacy','legacy-daub','legacy-jetties','legacy-fascia','iron-age','late-medieval','mixed-eras','no-eras','invalid-era','windows-disabled','clay-disabled','clay-only','manual','hybrid','automatic','legacy-fireplaces','legacy-smart','cob-disabled','cob-only','thatch-disabled','thatch-only','legacy-cob','automatic-retained','pending-save','pending-reload','workbench','workbench-reload','roof-city-prepare','workbench-disabled','workbench-only','roof-design','roof-design-reload')][string]$Mode='core',
+    [ValidateSet('core','reload','furniture','disabled','legacy','legacy-daub','legacy-jetties','legacy-fascia','iron-age','late-medieval','mixed-eras','no-eras','invalid-era','windows-disabled','clay-disabled','clay-only','manual','hybrid','automatic','legacy-fireplaces','legacy-smart','cob-disabled','cob-only','thatch-disabled','thatch-only','legacy-cob','automatic-retained','pending-save','pending-reload','workbench','workbench-reload','roof-city-prepare','workbench-disabled','workbench-only','roof-design','roof-design-reload','roof-usability','clipboard','window-placement','roof-snow','roof-snow-reload','roof-snow-city')][string]$Mode='core',
     [int]$CpuCount=4,
+    [int]$Port=25671,
+    [string]$WorldSource,
+    [string]$PlayerJar,
+    [string]$ProbeJar,
     [string]$RuntimeRoot='D:\IronAgeArchitecture\manual-testing\smart-thatch-0.1.16',
     [string]$ServerTemplate='D:\IronAgeArchitecture\manual-testing\jetties-0.1.2-final\core',
     [string]$FurnitureJar='D:\IronAgeArchitecture\manual-testing\jetties-0.1.2-final\furniture\mods\iron-age-furniture-0.3.0.110021.jar',
@@ -10,7 +14,7 @@ $ErrorActionPreference='Stop'
 $repo=Split-Path $PSScriptRoot -Parent
 $version=((Select-String -LiteralPath (Join-Path $repo 'gradle.properties') -Pattern '^mod_version=').Line -split '=',2)[1]
 $runtimeJar='iron-age-architecture-'+$version+'.jar'
-$folder=Join-Path $RuntimeRoot $(if($Mode -eq 'reload'){'core'}elseif($Mode -eq 'pending-reload'){'pending-save'}elseif($Mode -eq 'workbench-reload'){'workbench'}elseif($Mode -eq 'roof-design-reload'){'roof-design'}else{$Mode})
+$folder=Join-Path $RuntimeRoot $(if($Mode -eq 'reload'){'core'}elseif($Mode -eq 'roof-snow-reload'){'roof-snow'}elseif($Mode -eq 'pending-reload'){'pending-save'}elseif($Mode -eq 'workbench-reload'){'workbench'}elseif($Mode -eq 'roof-design-reload'){'roof-design'}else{$Mode})
 New-Item -ItemType Directory -Force -Path $folder,(Join-Path $folder 'mods') | Out-Null
 $forge='forge-1.10.2-12.18.3.2511-universal.jar'
 foreach($name in @($forge,'minecraft_server.1.10.2.jar','libraries')) {
@@ -18,7 +22,11 @@ foreach($name in @($forge,'minecraft_server.1.10.2.jar','libraries')) {
         Copy-Item -LiteralPath (Join-Path $ServerTemplate $name) -Destination $folder -Recurse
     }
 }
-Copy-Item -LiteralPath (Join-Path $repo ('build/libs/'+$runtimeJar)),(Join-Path $repo 'build/probe/architecture-probe.jar') -Destination (Join-Path $folder 'mods')
+if(!$PlayerJar){$PlayerJar=Join-Path $repo ('build/libs/'+$runtimeJar)}
+if(!$ProbeJar){$ProbeJar=Join-Path $repo 'build/probe/architecture-probe.jar'}
+Copy-Item -LiteralPath $PlayerJar -Destination (Join-Path $folder ('mods/'+$runtimeJar))
+Copy-Item -LiteralPath $ProbeJar -Destination (Join-Path $folder 'mods/architecture-probe.jar')
+if($WorldSource){if(Test-Path -LiteralPath (Join-Path $folder 'world')){throw 'Use a fresh world destination'};Copy-Item -LiteralPath $WorldSource -Destination (Join-Path $folder 'world') -Recurse}
 if($Mode -eq 'legacy') {
     if(Test-Path -LiteralPath (Join-Path $folder 'world')) {throw 'Legacy probe requires a fresh disposable world destination'}
     Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -174,17 +182,26 @@ server-ip=127.0.0.1
 server-port=25671
 max-tick-time=120000
 '@ | Set-Content -LiteralPath (Join-Path $folder 'server.properties') -Encoding ascii
+(Get-Content -LiteralPath (Join-Path $folder 'server.properties') -Raw).Replace('server-port=25671',('server-port='+$Port)) | Set-Content -LiteralPath (Join-Path $folder 'server.properties') -Encoding ascii
 $receipt=Join-Path $folder ($Mode+'-receipt.json')
 $args=@('-Xmx2G',('-XX:ActiveProcessorCount='+$CpuCount),'-Diaa.probe=true',('-Diaa.receipt='+$receipt))
 $args+=('-Diaa.runtimeSha256='+(Get-FileHash -LiteralPath (Join-Path $folder ('mods/'+$runtimeJar)) -Algorithm SHA256).Hash.ToLowerInvariant())
+if($WorldSource){$args+='-Dfml.queryResult=confirm'}
+if($Mode -eq 'roof-snow-city'){$args+='-Diaa.roofSnowCity=true'}
 if($Mode -eq 'reload') {$args+='-Diaa.reload=true'}
+if($Mode -in @('roof-snow','roof-snow-reload')){$args+='-Diaa.roofSnowProbe=true'}
+if($Mode -eq 'roof-snow-reload'){$args+='-Diaa.roofSnowReload=true'}
 if($Mode -in @('workbench','workbench-reload','workbench-only')){$args+='-Diaa.workbenchProbe=true'}
 if($Mode -eq 'workbench-reload'){$args+='-Diaa.workbenchReload=true'}
 if($Mode -in @('roof-design','roof-design-reload')){$args+='-Diaa.roofDesignProbe=true'}
 if($Mode -eq 'roof-design-reload'){$args+='-Diaa.roofDesignReload=true'}
+if($Mode -eq 'roof-usability'){$args+='-Diaa.roofUsabilityProbe=true'}
+if($Mode -eq 'clipboard'){$args+='-Diaa.clipboardProbe=true'}
+if($Mode -eq 'window-placement'){$args+='-Diaa.windowPlacementProbe=true'}
 if($Mode -eq 'roof-city-prepare'){$args+='-Diaa.roofCityPrepare=true'}
 if($Mode -eq 'pending-save'){$args+='-Diaa.pendingSave=true'}
 if($Mode -eq 'pending-reload'){$args+='-Diaa.pendingReload=true'}
+
 if($Mode -eq 'legacy') {$args+='-Diaa.legacy=true'}
 if($Mode -eq 'legacy-daub') {$args+='-Diaa.legacyDaub=true'}
 if($Mode -eq 'legacy-jetties') {$args+='-Diaa.legacyJetties=true'}
@@ -207,6 +224,8 @@ try {
     if(!(Test-Path -LiteralPath $receipt)) {throw "No probe receipt; inspect $folder\$Mode-console.log"}
     if((Get-Item -LiteralPath $receipt).LastWriteTime -lt $started) {throw 'Stale probe receipt'}
     $taskReceipt=Get-Content -LiteralPath $receipt -Raw | ConvertFrom-Json
+    if($Mode -in @('roof-snow','roof-snow-reload') -and $taskReceipt.roofSnowProbe -ne $true){throw 'Wrong probe receipt: roof snow scenarios did not run'}
+    if($Mode -eq 'roof-snow-reload' -and (!$taskReceipt.saveReload -or !$taskReceipt.missingHelperRepaired)){throw 'Reload and missing-helper checks did not run'}
     if($taskReceipt.passed -ne $true){throw "Probe reported failure; inspect $receipt"}
     Get-Content -LiteralPath $receipt
 } finally {Pop-Location}

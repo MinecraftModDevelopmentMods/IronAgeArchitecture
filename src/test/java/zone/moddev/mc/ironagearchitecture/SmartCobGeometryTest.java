@@ -50,6 +50,23 @@ public class SmartCobGeometryTest {
         SmartCobGeometry.Section stair=SmartCobGeometry.solve(steps,new Area());Area added=new Area(stair.shape);added.subtract(SmartCobGeometry.footprint(steps));assertTrue(added.isEmpty());
         assertTrue(SmartCobGeometry.thickEnough(stair.shape));
     }
+    @Test public void collisionRunsRetainEveryOccupiedCellOfTheContour() {
+        Set<SmartCobProfile> profiles=new HashSet<>(SmartCobGeometry.solve(ring(6,5,2),new Area()).profiles.values());
+        profiles.add(SmartCobProfile.SQUARE);
+        int q=SmartCobProfile.Q, lo=q/4, hi=3*q/4;
+        // Two oppositely wound contours leave an opening on exact raster boundaries.
+        profiles.add(new SmartCobProfile(new int[]{0,0,q<<13,0,(q<<13)|q,0,q,0,-1,0,
+                (lo<<13)|lo,0,(lo<<13)|hi,0,(hi<<13)|hi,0,(hi<<13)|lo,0,-1,0}));
+        for(SmartCobProfile profile:profiles) {
+            Area reference=profile.area();
+            boolean[][] covered=new boolean[32][32];
+            for(net.minecraft.util.math.AxisAlignedBB box:profile.boxes())
+                for(int z=(int)(box.minZ*32);z<(int)(box.maxZ*32);z++)
+                    for(int x=(int)(box.minX*32);x<(int)(box.maxX*32);x++) covered[z][x]=true;
+            for(int z=0;z<32;z++) for(int x=0;x<32;x++)
+                assertEquals(reference.intersects(x/32.0,z/32.0,1/32.0,1/32.0),covered[z][x]);
+        }
+    }
     @Test public void openingsDoNotRefitTheOutsideOfOtherCourses() {
         Set<Long> whole=ring(9,7,1),open=new HashSet<>(whole);open.remove(SmartCobGeometry.key(4,0));
         SmartCobGeometry.Section base=SmartCobGeometry.solve(whole,new Area()),course=SmartCobGeometry.slice(base,open);

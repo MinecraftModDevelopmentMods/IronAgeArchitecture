@@ -3,7 +3,7 @@
 Permanent building components for the Iron Age series, starting on Minecraft 1.10.2 Forge.
 Architecture runs independently of Iron Age Furniture.
 
-Version 0.1.16.110021 contains raw and limewashed cob blocks,
+Version 0.1.17.110021 contains raw and limewashed cob blocks,
 stairs and slabs; modular wattle-and-daub walls in all six vanilla woods; and smooth
 thatch, slate and clay tile roofs with automatic corners and separate ridge caps, plus jettied-storey walls,
 timber floors, support brackets, hanging clay tiles, openable leaded windows, and brick and
@@ -30,19 +30,34 @@ frame; its soft earthen surface continues around the corners and into the reveal
 Smart cob is available in Automatic and Hybrid. It stays registered in Manual so
 existing smart-cob buildings remain readable. `blocks.smartCob` enables the family
 and requires `blocks.cob`; timber framing and windows can be disabled independently.
-It belongs to both era palettes. With fresh Automatic settings, the kit has 354
-recipes; selecting Iron Age alone leaves 60, including the shared workbench and full floors.
+It belongs to both era palettes. With fresh Automatic settings, the kit has 353
+recipes; selecting Iron Age alone leaves 59, including the shared workbench and full floors.
 
 The Smart Thatch Preview puts joined, faceted roofs over the three cob cottages.
 New window styles and half-depth cob pieces remain later work.
 
 ## Drawing a roof at the workbench
 
-Lay a rectangular attic floor from full timber floor pieces and put the bench on
-it. A complete ring of full-depth walls at the same height, immediately outside the floor, lets
-the bench recognise an inset floor. The older floor-over-wall arrangement also
-works. Use **Floor: Inset** or **Wall top** to choose explicitly. Complete the floor
-perimeter or trim the rectangle; stairwells may stay inside.
+Lay a rectangular attic floor from full timber floor pieces **between** the walls,
+at the same block level as the top wall course, and put the bench on it. The bench
+recognises the wall ring and carries the roof over it. Complete the floor perimeter
+or trim the rectangle; stairwells may stay inside.
+
+For an existing floor laid on top of the walls, open **Floor** at the bench and
+choose **Fit floor inside**. Close attic windows and clear the space immediately
+below the floor first. The action lowers the interior floor and the bench one
+block, returning the outer floor pieces. It keeps the walls and lower windows in
+place. Leave at least a 4 x 4 floor inside the surrounding wall course.
+
+The screen closes when the bench moves. Open it at its new position and use
+**Build / repair** to rebuild the roof one block lower. Its drawing moves with the
+floor, including marked windows. Existing roof materials are reused through the
+normal bill. Floor orientation, wood and brackets are kept, as are stairwell holes.
+
+Fitting uses the construction queue and resumes after saving. Cancel keeps the
+completed pieces; choose **Fit floor inside** again to finish the move. Existing
+saves stay as they are until you choose this action. **Roof seat: Wall top** remains
+available for roofs where you deliberately want the floor over the walls.
 
 Craft the bench with paper, feather and paper across the top, three planks beneath,
 and a crafting table at the bottom centre. One matching plank above a stick makes
@@ -66,23 +81,38 @@ walk around it, then return to build when you are happy.
 
 ### Take the clipboard with you
 
-Paper above any plank makes one reusable clipboard. The bench can make it from
-those same supplies with **Make clipboard**, placing it in the separate tool slot.
-Take it out, or put an existing clipboard into the slot to link it to this roof.
-Using it on a bench also links it. The drawing remains saved with the roof.
+The bench comes with its clipboard ready on top; no separate crafting is needed.
+Sneak-use an empty hand on the bench to pick it up, or take it from the tool slot
+in the bench screen. Use the clipboard on its bench to put it back. It remembers
+your selected tool and options while you carry it.
+
+Each clipboard belongs to its bench. Breaking that bench removes its clipboard,
+including a borrowed copy in a player's inventory. Dropped copies disappear too;
+a copy stored elsewhere is retired and disappears when retrieved. The roof and
+its drawing remain saved. A replacement bench selects that drawing and comes
+with its own clipboard. Existing benches get a clipboard when they next load.
 
 Use the clipboard in the air to choose a tool; sneak-use in the air always opens
 its controls. Point at the roof or visible ghost and use it to place a feature.
-Sneak-use on a feature selects it. The controls can change the selected feature,
+The Select tool chooses an existing feature. The controls can change it,
 remove it, or undo and redo the last 32 drawing changes. Edits are shared, while
 the ghost is personal. If another player changes the drawing first, it refreshes
 before your next edit. Keep the whole affected area loaded when building.
 
 - **Window** places a flush rooflight in one uninterrupted roof plane. It must
-  clear ridges and mansard bends. Match its Roof option to the covering for the
+  clear ridges and mansard bends. Match its Rooflight option to the covering for the
   correct reveal depth. It opens outward from its top hinge by 45 degrees.
-  Point at a dormer wall to add or replace a vertical casement instead.
+  Point at a dormer wall or gable infill to add or replace a vertical casement instead.
 - **Gabled dormer** makes a small projecting gable, one to five blocks wide.
+- Both dormers build as bare frames with their walls and windows. Choose a
+  covering later through **Roofing** at the workbench, or fit individual sections
+  by hand. Deconstructing and rebuilding leaves the covering off again, even
+  when an older drawing still carries its former thatch, slate or clay choice.
+  The front wall supports the full-depth casement surround. The cheeks and
+  front infill sit slightly behind the timber at their joins.
+- Dormer coverings overhang the front and cheeks by half a block. The **Roofing**
+  page includes those extra sections in its material count. Existing roofs keep their saved shape; **Build / repair**
+  applies the new edge when you are ready.
 - **Shed dormer** makes a wider front with a shallow roof. Leave one block at each
   end of the main roof. Both dormers join back before its ridge; lower or narrow
   one if it cannot fit. Choose one- or two-high windows and front lift separately.
@@ -90,8 +120,8 @@ before your next edit. Keep the whole affected area loaded when building.
   you select either side or both. Its steep lower third and shallow upper part
   keep the standard roof's ridge height.
 - Choose all six timbers, raw or limewashed surrounds, either leading pattern,
-  cob, daub or tile-hung cheeks, and thatch, slate or clay covering. Materials
-  disabled in your configuration cannot be built.
+  and cob, daub or tile-hung cheeks. Choose thatch, slate or clay covering later
+  at the bench. Materials disabled in your configuration cannot be built.
 - **Remove** on a dormer window fills it back in. Remove the selected dormer in
   the controls to remove the whole projection. Drawing changes take effect only
   after construction at the bench.
@@ -106,8 +136,8 @@ reserve the cells crossed by open panes, without independent items or drops.
 The **bill** page lists additions, reused materials and returns; scroll to see the
 whole bill. Supply matching roof timber, or matching planks and sticks for timber,
 along with the listed ordinary wall pieces, complete leaded windows and coverings.
-Features include their framing, cheeks, glazing and covering. The main roof is
-initially a bare frame.
+Features include their framing, cheeks and glazing. The main roof and dormers
+start as bare frames; covering is paid for separately through **Roofing**.
 
 **Build / repair** changes only the affected owned sections. Removed materials are
 reused before extra supplies, and leftovers return to the bench. Unchanged roofs
@@ -115,10 +145,43 @@ keep their covering, fittings and window state. Cancel if necessary; completed
 sections remain and unused materials return. A saved job resumes after reload.
 Keep the bench loaded while it works. It never replaces ordinary walls or floors.
 
-Fit the main covering by clicking a sloping rafter with smart thatch, slate slopes
-or clay tile slopes. Sneak-use an empty hand to recover it. Different coverings
-can be swapped without replacing timber. Mining a part recovers that paid part,
-including through a helper, while other parts sharing its cell remain.
+After building the frame, open **Roofing** at the bench. Click the material button
+to choose **Thatch**, **Slate** or **Clay tiles**. The page shows how many items are
+needed and how many are in the bench. Put Smart Thatch, Slate Roof or Clay Tile Roof
+in the material slots, then press **Apply roofing**. Each bare roof section costs
+one item, even when it crosses several blocks. Existing coverings, dormers,
+windows and timber stay in place. Keep the roof and bench loaded while it works.
+You can cancel partway through; fitted sections remain and unused supplies return.
+Saving and reloading also keeps the job and its reserved material.
+
+For individual sections, click a sloping rafter with the covering in your hand.
+Sneak-use an empty hand to recover it before choosing another material. You can
+then refit it by hand or use the bench to fill the bare section. This also works
+on older workbench roofs. Mining roofing, glazing or a fitting
+returns its ordinary item, including through a helper.
+
+### Removing beams and deconstructing a roof
+
+Break any visible part of a timber with your hand or an axe to remove that whole
+beam. Crossing beams and the covering stay in place. Wood returns as matching
+planks dropped where you mined the beam, with at most one plank for every two
+paid timber units. They are collected normally. An odd half is
+kept with the roof's salvage balance until another removal completes it.
+
+Where beams cross, their shared wood can only be refunded once. Remaining pieces
+of that intersection do not pay it again. **Build / repair** charges for the
+refunded timber when restoring the missing beam, so rebuilding cannot multiply wood.
+
+For the whole roof, choose **Deconstruct** at the bench and confirm. It recovers
+the owned timbers, covering, infill, windows and fittings into the material slots.
+Timber returns as planks and sticks; already recovered wood is not paid twice.
+The attic floor, workbench and independently placed blocks stay in place.
+If the inventory fills, the extra materials drop beside the bench.
+
+Keep the roof loaded while it works. The job shares construction's work budget,
+can be cancelled, and resumes after a save/reload. Completed removals stay removed
+when cancelled, with their materials returned. **Build / repair** can rebuild
+from the retained drawing afterwards.
 
 ### Gable infill
 
@@ -128,6 +191,37 @@ Match samples the wall course beside an inset floor, or below a floor over the
 wall. Framed daub uses that wall's wood; explicit choices use the roof timber.
 The clipboard's roof page has the same controls. If there is no supported wall
 course, Match uses limewashed cob when that material is enabled.
+
+Stand near the end you want to change, then sneak-right-click in the air for settings.
+Choose **Window**, the timber, surround, leading and gable height. Click
+**Place gable window** to return to the world with its preview visible. An open
+end gains matching infill in the drawing; the other end keeps its own setting.
+Older drawings are prepared for the newer features at this point.
+
+Right-click the gable preview at the bottom of the opening. Left-click still
+mines blocks. The half you click chooses the hinge. Stay within six blocks and
+keep the whole opening below the roof. The clipboard gives feedback if you need
+to move closer, lower the window or move towards the centre. Sneak-right-click
+opens settings again, even over a block while in placement mode. The prompt stays
+visible while choosing a position.
+
+Use **Place roof window** for a flush rooflight on a sloping roof face. Its
+Rooflight option matches the reveal to the planned covering. Fit the roofing
+separately at the bench or by hand. Gable windows use their timber, surround,
+leading and height.
+
+One click adds one column. Place neighbouring columns for a wider window, or stack
+matching sections for a taller one. Matching vertical sections share their frame
+and open together; neighbouring columns work separately. Close casements before
+building changes to their joined frames. Click an existing window
+with the Window tool to change its style, or select it and use **Change selected**.
+**Remove** restores the infill. Undo and redo also work on these edits.
+
+Return to the bench to build the change. Its bill asks for the matching full-depth
+leaded window items and reuses or returns the displaced wall materials. Edits do
+not cut a hole in the built wall until construction starts. Right-click the finished
+frame or open pane to operate it, from inside or outside. It swings outwards and
+needs clear space outside. Redstone operates each matching vertical column too.
 
 The top follows the actual roof profile, including mansard bends. The bill lists
 ordinary wall materials and any framing timber. Rework reuses or returns them as
@@ -517,3 +611,26 @@ Thatch and timber-bearing walls burn; plain daub, cob and slate do not. There is
 See [development instructions](DEVELOPMENT.md) for builds, Eclipse and disposable runtime checks.
 This is an early alpha. Automated checks and manual visual/gameplay review are recorded separately.
 The Rye Eaves Preview shows lined and exposed eaves on neighbouring cottages.
+
+## Snow on roofs
+
+Build the roof normally. In cold, exposed places, snowfall adds a dusting after about
+a minute, then deeper snow at roughly 150-second intervals. A full block takes about
+20 minutes of continuous snowfall while the area is loaded. No time is added while
+the chunks are unloaded. Biome temperature, height, shelter and strong block light
+determine where it can settle; this does not add a separate seasons system.
+
+Left-click the snow to clear that local covering. A shovel returns snowballs; hands
+and other tools clear it without a drop. The first dusting has no snowball drop.
+Clear the covering before mining the roof beneath it. Changing the roof shape
+shakes loose snow from the affected piece. Window casements brush aside
+loose snow in their swing. Snow cannot seal a chimney outlet.
+
+Short icicles are decorative. Occasional slides transfer a small patch to supported,
+empty ground or an existing snow layer. An obstructed route or an unloaded border
+stops the slide. They cannot damage the house, hurt creatures or bury an entity.
+
+Under `weather` in the server config, `roofSnow`, `icicles` and `snowSlides`
+control the effects. `accumulationSeconds` and `meltSeconds` default to 150;
+`maxSnowLayers` defaults to 8. Restart after changing the config. Existing roofing
+and its recipes are unchanged. There are no extra roofing parts to collect.

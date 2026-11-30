@@ -16,6 +16,7 @@ public class EraItemBlock extends ItemBlock {
     protected static void hint(List<String> tooltip,String key) {tooltip.add(net.minecraft.util.text.translation.I18n.translateToLocal("hint.ironagearchitecture."+key));}
     @Override public void addInformation(ItemStack stack,EntityPlayer player,List<String> tooltip,boolean advanced) {
         if(block instanceof zone.moddev.mc.ironagearchitecture.roof.ArchitectWorkbench){hint(tooltip,"workbench.place");hint(tooltip,"workbench.materials");return;}
+        if(block instanceof RoofBlock)hint(tooltip,"roof.weather");
         if (block instanceof TrimmedRoofBlock) {
             hint(tooltip, "clay." + ((TrimmedRoofBlock) block).kind.name().toLowerCase(java.util.Locale.ROOT));
             return;

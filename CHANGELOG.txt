@@ -1,3 +1,75 @@
+0.1.18.110021 - Alpha
+
+I've started giving the roofs a proper winter coat. Snow follows the thatch,
+slate and clay rather than sitting on them as a row of square white blocks.
+
+- A light dusting builds into deeper snow during prolonged snowfall.
+- Snow stays in the cold and slowly melts in warmer conditions or strong light.
+- Shovel the snow away without taking the roof apart.
+- Added short icicles and occasional harmless slides onto clear ground below.
+- Opening a casement clears loose snow from its swing.
+- Snow has its own saved state and does not affect the roof's material bill.
+- Added server settings for the snow rate, depth and optional effects.
+- Cut the work the server does when saving a snowy town. Snow can melt across
+  a whole street without making the server rebuild every roof frame for the save.
+- Snow that hasn't changed can now be saved again without packing it all up
+  a second time. Sending a roof to a player coming into town takes less memory too.
+- Snow forming under an eave used to make the cob beside it try to square off.
+  The corner now keeps its curve until you build something against it.
+- Snowfall over a town takes less work, and saving its timers no longer means
+  packing the snow shapes again.
+- Added a Roofing page to the architect's workbench. Once the frame is built,
+  choose thatch, slate or clay tiles and supply the amount shown. The bench fills
+  bare sections without taking apart the timber or changing fitted roofing.
+- Fixed the remaining flicker where dormer plaster meets the roof timbers.
+  Existing roofs get the join fix when the world loads, without rebuilding them.
+- Added Fit floor inside at the architect's workbench. It lowers an attic floor
+  into the top wall course and returns the outside floor pieces, so the house
+  doesn't have to wear a wooden band around the roof. The bench and drawing
+  move with it; reopen the bench to rebuild the roof at its new level.
+- Dormer roofs now start bare along with the main frame. Choose their covering
+  through Roofing at the bench. Old drawings no longer bring the thatch back
+  when you deconstruct and rebuild; roofing already fitted stays in place.
+- Dormer windows now sit in a deeper front wall. Recessed plaster keeps the
+  timber joins clear.
+
+I've also added gable windows to the architect's clipboard, using the existing leaded
+styles so the attic can have proper opening windows in its end walls.
+
+- Choose Window and point at the gable infill or its preview. Pick the wood,
+  surround, leading and a height of one or two sections.
+- The clicked half chooses the hinge. Stack matching sections for a taller
+  casement or place separate columns for a wider window.
+- Return to the bench to supply the windows and build the opening. It reuses or
+  returns the wall materials, and removing the window from the drawing fills it back in.
+- Open the casement from either side, or click its open pane to close it.
+  Matching vertical sections open together by hand or redstone.
+- Windows need room beneath the roof and clear space to swing outside.
+- Dormer roofs project half a block beyond their fronts and cheeks, with a thick
+  thatch edge. The main roof joins around the overhang, and casements still clear it.
+- Existing roof drawings keep their gables and windows as they were.
+- Tidied the workbench and clipboard buttons so their borders are no longer cut off.
+- Breaking a timber now removes the whole beam and returns matching planks.
+  Crossings only refund their shared wood once, and repairs charge for it again.
+- Added Deconstruct to the bench. It returns the roof materials while keeping
+  the attic floor, workbench and anything placed independently.
+- Deconstruction can be cancelled and carries on after a reload.
+- Mined beams drop their planks where you break them, rather than putting them
+  straight into your inventory.
+- The architect's bench now comes with its clipboard ready to pick up. Sneak-use
+  an empty hand to take it and use it on the bench to put it back.
+- Removed Make clipboard and its separate recipe. Breaking the bench removes
+  its clipboard; the roof and saved drawing stay.
+- Added clear gable-window and roof-window placement buttons to the clipboard.
+  Choose one, right-click the preview, then build at the bench.
+- Open gable ends gain matching infill in the drawing when preparing a window.
+  Missed clicks give guidance, and the prompt stays visible while placing.
+
+- Roof windows now accept plain slopes that were being mistaken for roof bends.
+
+Please back up your world before updating. This version reads older roof saves,
+but older previews cannot read roof chunks after this version has saved them.
+
 0.1.16.110021 - Alpha
 
 I've added an architect's workbench and clipboard so roofs can be planned on the
