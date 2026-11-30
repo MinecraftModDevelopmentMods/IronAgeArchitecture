@@ -10,6 +10,26 @@ slate and clay rather than sitting on them as a row of square white blocks.
 - Opening a casement clears loose snow from its swing.
 - Snow has its own saved state and does not affect the roof's material bill.
 - Added server settings for the snow rate, depth and optional effects.
+- Cut the work the server does when saving a snowy town. Snow can melt across
+  a whole street without making the server rebuild every roof frame for the save.
+- Snow that hasn't changed can now be saved again without packing it all up
+  a second time. Sending a roof to a player coming into town takes less memory too.
+- Snow forming under an eave used to make the cob beside it try to square off.
+  The corner now keeps its curve until you build something against it.
+- Snowfall over a town takes less work. A roof with open sky above it can
+  collect snow without looking up its building plan. The server can also
+  find the chunks waiting for snow updates more quickly on a busy street.
+- Snow timers can now be saved without packing the roof's snow shapes again.
+- Added a Roofing page to the architect's workbench. Once the frame is built,
+  choose thatch, slate or clay tiles and supply the amount shown. The bench fills
+  bare sections without taking apart the timber or changing fitted roofing.
+- Fixed the remaining flicker where dormer plaster meets the roof timbers.
+  Existing roofs get the join fix when the world loads, without rebuilding them.
+- Dormer roofs now start bare along with the main frame. Choose their covering
+  through Roofing at the bench. Old drawings no longer bring the thatch back
+  when you deconstruct and rebuild; roofing already fitted stays in place.
+- Dormer windows now sit in a deeper front wall. Recessed plaster keeps the
+  timber joins clear.
 
 0.1.17.110021 - Local preview
 

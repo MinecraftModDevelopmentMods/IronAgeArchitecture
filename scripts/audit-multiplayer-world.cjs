@@ -1,7 +1,9 @@
 // Read-only post-run check: preserve all original architecture blocks/profiles and count new material.
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),nbt=require('./fixture-nbt.cjs');
 const root=process.argv[2],cfg=JSON.parse(fs.readFileSync(path.join(root,'case.json'),'utf8').replace(/^\uFEFF/,'')),source=cfg.SourceWorld,world=process.argv.slice(3).find(x=>!x.startsWith('--'))||path.join(root,'server/world'),roofJobs=cfg.RoofJobs===true||process.argv.includes('--roof-jobs');
-function chunks(folder){const map=new Map();for(let file of fs.readdirSync(path.join(folder,'region')).filter(x=>x.endsWith('.mca')))for(let r of nbt.region(path.join(folder,'region',file))){let l=r.v.Level.v;l.roofFrames=r.v.ironagearchitecture_roof_cells_v1?.v.items||[];map.set(l.xPos.v+','+l.zPos.v,l);}return map;}
+const roofCells=require('./fixture-roof-cells.cjs');
+const sameFrame=require('util').isDeepStrictEqual;
+function chunks(folder){const map=new Map();for(let file of fs.readdirSync(path.join(folder,'region')).filter(x=>x.endsWith('.mca')))for(let r of nbt.region(path.join(folder,'region',file))){let l=r.v.Level.v;l.roofFrames=roofCells.cells(r);map.set(l.xPos.v+','+l.zPos.v,l);}return map;}
 const base=chunks(source),after=chunks(world),level=nbt.read(path.join(source,'level.dat')),registry=new Map(level.v.FML.v.Registries.v['minecraft:blocks'].v.ids.v.items.map(x=>[x.V.v,x.K.v]));
 const nibble=(v,i)=>(v[i>>1]>>((i&1)*4))&15;
 function state(l,s,i){return [s.Blocks.v[i]+(s.Add?nibble(s.Add.v,i)*256:0),nibble(s.Data.v,i)];}
@@ -38,9 +40,8 @@ function roof(folder){const r=shapes.roof(folder),templates=r.templates.map(t=>c
 function cob(folder){return new Map([...shapes.cob(folder)].map(([k,v])=>[k,JSON.stringify(v)]));}
 let oldRoof=roof(source),newRoof=roof(world),oldCob=cob(source),newCob=cob(world),changedRoof=0,changedCob=0;for(let [p,v] of oldRoof.cells)if(newRoof.cells.get(p)!==v)changedRoof++;for(let [p,v]of oldCob)if(newCob.get(p)!==v)changedCob++;
 function frameProfiles(chunkMap){const cells=new Map();for(const l of chunkMap.values())for(const c of l.roofFrames){const k=c.pos.v.toString();if(cells.has(k))throw Error('Duplicate frame descriptor');cells.set(k,c);}return cells;}
-function frameSignature(c){return JSON.stringify([c.planMost.v.toString(),c.planLeast.v.toString(),c.owner.v.toString(),c.timber?.v,c.skin?.v,c.parts?.v,c.windows?.v],(_,v)=>typeof v==='bigint'?v.toString():v);}
 const oldFrames=frameProfiles(base),newFrames=frameProfiles(after);let changedFrames=0,newFrameCount=0,invalidFrames=0;
-for(const [k,c] of oldFrames)if(!newFrames.has(k)||frameSignature(newFrames.get(k))!==frameSignature(c))changedFrames++;
+for(const [k,c] of oldFrames)if(!sameFrame(newFrames.get(k),c))changedFrames++;
 for(const [k,c] of newFrames){if(oldFrames.has(k))continue;newFrameCount++;const p=nbt.pos(BigInt(k)),wanted=expected.get([p.x,p.y,p.z].join(','));if(c.version?.v===2){if(!wanted||!wanted[0].startsWith('ironagearchitecture:roof_')||!c.parts?.v.items.length)invalidFrames++;for(const part of c.parts?.v.items||[]){const root=newFrames.get(part.root.v.toString());if(!root||!root.parts?.v.items.some(a=>a.id.v===part.id.v)||part.data.v.length%8)invalidFrames++;}}else{const owner=nbt.pos(c.owner.v),link=newFrames.get(c.owner.v.toString());if(!wanted||wanted[0]!=='ironagearchitecture:roof_frame'||!link||owner.x!==p.x||owner.z!==p.z||link.timber.v.length===0||link.planMost.v!==c.planMost.v||link.planLeast.v!==c.planLeast.v||!c.timber.v.length||c.timber.v.length%8||!c.skin.v.length||c.skin.v.length%8)invalidFrames++;}}
 
 const n=cfg.Players,timber=Math.floor(n/3),cobPlayers=n-timber,newOwners=added['ironagearchitecture:smart_thatch']||0;

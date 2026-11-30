@@ -31,12 +31,20 @@ public final class RoofFrameBlock extends Block {
     @Override public int getMetaFromState(IBlockState s){return s.getValue(WOOD)|(s.getValue(SECOND)?8:0);}
     @Override public IBlockState getExtendedState(IBlockState s,IBlockAccess w,BlockPos p){RoofCell c=cell(w,p);return ((IExtendedBlockState)(c==null?s:((IExtendedBlockState)s).withProperty(CELL,c))).withProperty(zone.moddev.mc.ironagearchitecture.weather.SnowView.PROPERTY,zone.moddev.mc.ironagearchitecture.weather.SnowView.at(w,p));}
     @Override public boolean isOpaqueCube(IBlockState s){return false;}@Override public boolean isFullCube(IBlockState s){return false;}@Override public boolean isSideSolid(IBlockState s,IBlockAccess w,BlockPos p,EnumFacing f){return false;}
-    @Override public int getLightOpacity(IBlockState s,IBlockAccess w,BlockPos p){RoofCell c=cell(w,p);if(c!=null&&c.designed){for(RoofPart part:c.parts)if(part.kind==RoofPart.COVER&&part.material>0)for(int i=0;i<part.data.length;i+=8){double mid=(part.data[i+7]&4)!=0?(part.data[i+3]+part.data[i+4]+part.data[i+5])/3.0:(part.data[i+4]+part.data[i+5])*.5;if(mid>=0&&mid<32)return 255;}return 0;}return cover(s)>0?255:0;}
+    @Override public int getLightOpacity(IBlockState state,IBlockAccess world,BlockPos pos) {
+        RoofCell frame=cell(world,pos);
+        if (frame!=null && frame.designed) return frame.coveredInCell?255:0;
+        return cover(state)>0?255:0;
+    }
     @Override public boolean canRenderInLayer(IBlockState s,BlockRenderLayer l){return l==BlockRenderLayer.SOLID||l==BlockRenderLayer.CUTOUT_MIPPED||l==BlockRenderLayer.TRANSLUCENT;}
     @Override public net.minecraft.block.material.EnumPushReaction getMobilityFlag(IBlockState s){return net.minecraft.block.material.EnumPushReaction.BLOCK;}
     @Override public AxisAlignedBB getCollisionBoundingBox(IBlockState s,World w,BlockPos p){return NULL_AABB;}
     @Override public AxisAlignedBB getBoundingBox(IBlockState s,IBlockAccess w,BlockPos p){return mesh(s,w,p).bounds;}
-    @Override public void addCollisionBoxToList(IBlockState s,World w,BlockPos p,AxisAlignedBB box,List<AxisAlignedBB> out,@Nullable Entity entity){for(AxisAlignedBB snowBox:zone.moddev.mc.ironagearchitecture.weather.SnowView.at(w,p).boxes())addCollisionBoxToList(p,box,out,snowBox);for(AxisAlignedBB b:mesh(s,w,p).boxes)addCollisionBoxToList(p,box,out,b);}
+    @Override public void addCollisionBoxToList(IBlockState s,World w,BlockPos p,AxisAlignedBB box,List<AxisAlignedBB> out,@Nullable Entity entity){
+        List<zone.moddev.mc.ironagearchitecture.weather.SnowView.Piece> snow=zone.moddev.mc.ironagearchitecture.weather.SnowView.at(w,p).pieces;
+        for (int i=0;i<snow.size();i++) RoofMeshes.addCollisionBoxes(snow.get(i).mesh().boxes,p,box,out);
+        RoofMeshes.addCollisionBoxes(mesh(s,w,p).boxes,p,box,out);
+    }
     @Override public RayTraceResult collisionRayTrace(IBlockState s,World w,BlockPos p,Vec3d a,Vec3d b){return zone.moddev.mc.ironagearchitecture.weather.SnowView.at(w,p).trace(p,a,b,mesh(s,w,p).trace(p,a,b));}
     @Override public boolean onBlockActivated(World w,BlockPos p,IBlockState s,EntityPlayer player,EnumHand hand,@Nullable ItemStack held,EnumFacing side,float x,float y,float z){RoofCell c=cell(w,p);if(c!=null&&c.designed)return RoofDesignInteraction.use(w,p,player,held,hand);if(held!=null&&held.getItem() instanceof RoofClipboardItem)return false;if(w.isRemote)return true;return RoofConstruction.cover(w,p,player,held,hand);}
     @Override public boolean removedByPlayer(IBlockState s,World w,BlockPos p,EntityPlayer player,boolean harvest){return w.isRemote||RoofSalvage.mine(w,p,player);}

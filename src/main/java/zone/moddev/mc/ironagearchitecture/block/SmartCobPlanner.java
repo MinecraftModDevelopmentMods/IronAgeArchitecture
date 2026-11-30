@@ -6,11 +6,18 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import zone.moddev.mc.ironagearchitecture.weather.RoofSnowBlock;
 
 /** Bounded connected wall surveys, solved in horizontal courses and clipped back to each owner. */
 public final class SmartCobPlanner {
     public static final int MAX_CELLS=2048,MAX_WIDTH=48,MAX_HEIGHT=32;
     private SmartCobPlanner() { }
+    static boolean detachedCover(IBlockState state) {
+        return state.getBlock() instanceof RoofSnowBlock||SmartThatchBlock.roof(state);
+    }
+    static boolean fixedContact(IBlockState state,World world,BlockPos pos) {
+        return !detachedCover(state)&&!state.getBlock().isAir(state,world,pos);
+    }
     public static final class Snapshot {
         final Map<Integer,Set<Long>> layers,structural;final Map<Integer,List<Rectangle2D.Double>> contacts;
         public final Set<BlockPos> members;
@@ -39,7 +46,7 @@ public final class SmartCobPlanner {
                 if(neighbour.getBlock() instanceof SmartCobBlock) pending.add(next);
                 // An eave beside the top course covers the wall from above. It does
                 // not require a flush vertical joint and must not square off every course.
-                else if(side.getAxis().isHorizontal()&&!SmartThatchBlock.roof(neighbour)&&!neighbour.getBlock().isAir(neighbour,world,next)) {
+                else if(side.getAxis().isHorizontal()&&fixedContact(neighbour,world,next)) {
                     double x=at.getX(),z=at.getZ(),w=1,d=1;
                     // Keep the joint's central face fixed, while its two exposed
                     // edges retain the common skin. Full-depth patches would leave

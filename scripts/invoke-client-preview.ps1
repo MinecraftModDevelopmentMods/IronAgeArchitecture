@@ -10,6 +10,7 @@ param(
     [switch]$RoofSnow,
     [string]$PlayerJar,
     [string]$CitySource,
+    [string]$ConfigSource,
     [int]$CityHouses=64,
     [switch]$ColdCity,
     [int]$CpuCount=4,
@@ -44,6 +45,7 @@ New-Item -ItemType Directory -Force -Path (Join-Path $Runtime 'config') | Out-Nu
  B:retainLegacyWallIds=false
  B:retainLegacyThatchIds=true
 }' | Set-Content -LiteralPath (Join-Path $Runtime 'config/ironagearchitecture.cfg') -Encoding ascii
+if($ConfigSource){Copy-Item -LiteralPath $ConfigSource -Destination (Join-Path $Runtime 'config/ironagearchitecture.cfg')}
 if(!$PlayerJar){$PlayerJar=Join-Path $repo ('build/libs/'+$runtimeJar)}
 Copy-Item -LiteralPath $PlayerJar,(Join-Path $repo 'build/probe/architecture-probe.jar') -Destination (Join-Path $Runtime 'mods')
 if($CitySource){New-Item -ItemType Directory -Force -Path (Join-Path $Runtime 'saves') | Out-Null; Copy-Item -LiteralPath $CitySource -Destination (Join-Path $Runtime ('saves/'+$PreviewName)) -Recurse}

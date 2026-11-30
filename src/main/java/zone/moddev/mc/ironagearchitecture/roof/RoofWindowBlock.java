@@ -30,7 +30,7 @@ public class RoofWindowBlock extends Block {
     private RoofMeshes.Mesh mesh(IBlockAccess w,BlockPos p){return RoofMeshes.get(RoofFrameBlock.cell(w,p),0);}
     @Override public AxisAlignedBB getBoundingBox(IBlockState s,IBlockAccess w,BlockPos p){return mesh(w,p).bounds;}
     @Override public AxisAlignedBB getCollisionBoundingBox(IBlockState s,World w,BlockPos p){return NULL_AABB;}
-    @Override public void addCollisionBoxToList(IBlockState s,World w,BlockPos p,AxisAlignedBB box,List<AxisAlignedBB> out,@Nullable Entity e){for(AxisAlignedBB b:mesh(w,p).boxes)addCollisionBoxToList(p,box,out,b);}
+    @Override public void addCollisionBoxToList(IBlockState s,World w,BlockPos p,AxisAlignedBB box,List<AxisAlignedBB> out,@Nullable Entity e){RoofMeshes.addCollisionBoxes(mesh(w,p).boxes,p,box,out);}
     @Override public RayTraceResult collisionRayTrace(IBlockState s,World w,BlockPos p,Vec3d a,Vec3d b){return mesh(w,p).trace(p,a,b);}
     @Override public boolean onBlockActivated(World w,BlockPos p,IBlockState s,EntityPlayer player,EnumHand hand,@Nullable ItemStack held,EnumFacing side,float x,float y,float z){return RoofDesignInteraction.use(w,p,player,held,hand);}
     @Override public boolean removedByPlayer(IBlockState s,World w,BlockPos p,EntityPlayer player,boolean harvest){return w.isRemote||RoofDesignInteraction.mine(w,p,player);}

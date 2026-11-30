@@ -8,6 +8,18 @@ import static org.junit.Assert.*;
 import zone.moddev.mc.ironagearchitecture.roof.*;
 
 public class RoofDesignTest {
+    @Test public void savedDormerChoicesDoNotSupplyRoofingWhenBuildingFrames(){
+        for(boolean axis:new boolean[]{false,true})for(int type:new int[]{RoofFeature.GABLE,RoofFeature.SHED})for(int oldCover=1;oldCover<=3;oldCover++){
+            RoofPlan p=plan(1,axis);RoofFeature f=feature(p,type);f.cover=oldCover;p.features.add(f);
+            RoofPlan restored=RoofPlan.read(p.write(new NBTTagCompound()));RoofPlanner.solve(restored);
+            assertTrue(restored.error,restored.valid());Set<String> sections=new HashSet<>();
+            for(RoofCell c:restored.cells.values())for(RoofPart part:c.parts)if(part.kind==RoofPart.COVER){
+                assertEquals("frame construction leaves main and dormer roofing bare",0,part.material);
+                if(part.id.startsWith("feature:"))sections.add(part.id);
+            }
+            assertFalse("dormer covering footprints remain available to the Roofing action",sections.isEmpty());
+        }
+    }
     private RoofPlan plan(int pitch,boolean along){RoofPlan p=new RoofPlan();p.minX=0;p.maxX=13;p.minZ=0;p.maxZ=12;p.floorY=64;p.pitch=pitch;p.alongX=along;return RoofPlanner.solve(p);}
     private RoofFeature feature(RoofPlan p,int type){RoofFeature f=new RoofFeature();f.id=1;f.type=type;f.u=1;f.v=4;f.width=type==RoofFeature.WINDOW?1:3;return f;}
     @Test public void legacyDrawingsKeepTheOriginalSolver(){RoofPlan p=plan(1,false);p.version=1;RoofPlanner.solve(p);NBTTagCompound n=p.write(new NBTTagCompound());n.removeTag("version");n.removeTag("design");n.removeTag("overhang");n.removeTag("features");RoofPlan restored=RoofPlan.read(n);assertEquals(1,restored.version);assertEquals(p.cells,RoofPlanner.solve(restored).cells);}

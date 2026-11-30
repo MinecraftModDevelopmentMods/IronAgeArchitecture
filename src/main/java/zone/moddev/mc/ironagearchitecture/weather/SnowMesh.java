@@ -31,11 +31,24 @@ public final class SnowMesh {
         mesh=out.isEmpty()?EMPTY:new SnowMesh(out,boxes,level==1);CACHE.put(key,mesh);return mesh;
     }
     public static boolean occupies(SnowSurface s,int level,int dy,int edges){return occupies(s,level,dy,edges,0);}
-    public static boolean occupies(SnowSurface s,int level,int dy,int edges,int edgeDrop){double low=2,high=-1;for(double[][] f:s.faces())for(double[] p:f){low=Math.min(low,p[1]);high=Math.max(high,p[1]);}if(dy<0){if(level<2)return false;double len=Math.min(.5,.16+depth(level)*.35);for(EnumFacing side:EnumFacing.HORIZONTALS)if((edges&(1<<side.getHorizontalIndex()))!=0){double[] anchor=icicleAnchor(s,side);if(anchor!=null&&anchor[1]-edgeDrop/32.0-len<0)return true;}return false;}return high+depth(level)>dy+1e-8&&low<dy+1-1e-8;}
+    public static boolean occupies(SnowSurface s,int level,int dy,int edges,int edgeDrop){double low=s.minY,high=s.maxY;if(dy<0){if(level<2)return false;double len=Math.min(.5,.16+depth(level)*.35);for(EnumFacing side:EnumFacing.HORIZONTALS)if((edges&(1<<side.getHorizontalIndex()))!=0){double[] anchor=icicleAnchor(s,side);if(anchor!=null&&anchor[1]-edgeDrop/32.0-len<0)return true;}return false;}return high+depth(level)>dy+1e-8&&low<dy+1-1e-8;}
     public double volume(){double v=0;for(double[][] f:faces)for(int i=1;i+1<f.length;i++){double[] a=f[0],b=f[i],c=f[i+1];v+=(a[0]*(b[1]*c[2]-b[2]*c[1])+a[1]*(b[2]*c[0]-b[0]*c[2])+a[2]*(b[0]*c[1]-b[1]*c[0]))/6;}return Math.max(0,v);}
     private static double[] icicleAnchor(SnowSurface surface,EnumFacing side){
+        double[][] anchors=surface.icicleAnchors;
+        if(anchors==null){
+            anchors=anchors(surface);
+            surface.icicleAnchors=anchors;
+        }
+        return anchors[side.getHorizontalIndex()];
+    }
+    private static double[][] anchors(SnowSurface surface){
         Map<Long,double[][]> boundary=new HashMap<>();for(double[][] face:surface.faces())for(int i=0;i<face.length;i++){double[] a=face[i],b=face[(i+1)%face.length];long pa=pointKey(a),pb=pointKey(b),key=(Math.min(pa,pb)<<16)|Math.max(pa,pb);if(boundary.containsKey(key))boundary.remove(key);else boundary.put(key,new double[][]{a,b,normal(face)});}
-        double best=-1e9,length=0;double[] anchor=null;for(double[][] edge:boundary.values()){double[] a=edge[0],b=edge[1];double dx=b[0]-a[0],dz=b[2]-a[2],run=Math.hypot(dx,dz);if(run<EPS||edge[2]==null||edge[2][0]*side.getFrontOffsetX()+edge[2][2]*side.getFrontOffsetZ()<.05||(-dz*side.getFrontOffsetX()+dx*side.getFrontOffsetZ())/run<.5)continue;double x=(a[0]+b[0])*.5,z=(a[2]+b[2])*.5,score=x*side.getFrontOffsetX()+z*side.getFrontOffsetZ();if(score>best+EPS||Math.abs(score-best)<EPS&&run>length){best=score;length=run;anchor=new double[]{Math.max(.025,Math.min(.975,x+side.getFrontOffsetX()/64.0)),(a[1]+b[1])*.5,Math.max(.025,Math.min(.975,z+side.getFrontOffsetZ()/64.0))};}}return anchor;
+        double[][] result=new double[4][];
+        for(EnumFacing side:EnumFacing.HORIZONTALS){
+        double best=-1e9,length=0;double[] anchor=null;for(double[][] edge:boundary.values()){double[] a=edge[0],b=edge[1];double dx=b[0]-a[0],dz=b[2]-a[2],run=Math.hypot(dx,dz);if(run<EPS||edge[2]==null||edge[2][0]*side.getFrontOffsetX()+edge[2][2]*side.getFrontOffsetZ()<.05||(-dz*side.getFrontOffsetX()+dx*side.getFrontOffsetZ())/run<.5)continue;double x=(a[0]+b[0])*.5,z=(a[2]+b[2])*.5,score=x*side.getFrontOffsetX()+z*side.getFrontOffsetZ();if(score>best+EPS||Math.abs(score-best)<EPS&&run>length){best=score;length=run;anchor=new double[]{Math.max(.025,Math.min(.975,x+side.getFrontOffsetX()/64.0)),(a[1]+b[1])*.5,Math.max(.025,Math.min(.975,z+side.getFrontOffsetZ()/64.0))};}}
+            result[side.getHorizontalIndex()]=anchor;
+        }
+        return result;
     }
     public static double edgeHeight(SnowSurface s,EnumFacing f){double[] a=icicleAnchor(s,f);return a==null?Double.NaN:a[1];}
     private static long pointKey(double[] p){return Math.round(p[0]*32)*1089+Math.round(p[1]*32)*33+Math.round(p[2]*32);}

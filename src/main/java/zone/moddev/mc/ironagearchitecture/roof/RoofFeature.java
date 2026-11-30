@@ -5,6 +5,7 @@ import net.minecraft.nbt.NBTTagCompound;
 /** A small editable feature, in the roof's cross-slope (u) and ridge (v) coordinates. */
 public final class RoofFeature {
     public static final int WINDOW=0,GABLE=1,SHED=2,VERTICAL_WINDOW=3,SOLID_PANEL=4,GABLE_WINDOW=5;
+    // cover sets a flush rooflight's reveal; legacy dormer values remain readable.
     public int id,type,u,v,width=3,height=1,lift,wood,finish=1,wall=3,cover=1;
     public boolean diamond=true,right;
     public int gableEnd=-1;

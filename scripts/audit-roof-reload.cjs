@@ -1,6 +1,7 @@
 // Read-only comparison of placed architecture and saved roof fragments after a clean reload.
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),nbt=require('./fixture-nbt.cjs');
 const allowBenchClipboard=process.argv.includes('--allow-bench-clipboard');
+const roofCells=require('./fixture-roof-cells.cjs');
 function capture(folder){
  const level=nbt.read(path.join(folder,'level.dat'));
  const ids=new Map(level.v.FML.v.Registries.v['minecraft:blocks'].v.ids.v.items.map(x=>[x.V.v,x.K.v]));
@@ -13,8 +14,8 @@ function capture(folder){
     const name=ids.get(s.Blocks.v[i]+(s.Add?nibble(s.Add.v,i)*256:0));
     if(name?.startsWith('ironagearchitecture:')){let meta=nibble(s.Data.v,i);if(allowBenchClipboard&&name==='ironagearchitecture:architects_workbench')meta&=14;blocks.push([l.xPos.v*16+(i&15),s.Y.v*16+(i>>8),l.zPos.v*16+((i>>4)&15),name,meta].join('|'));}
    }
-   for(const cell of chunk.v.ironagearchitecture_roof_cells_v1?.v.items||[]){
-    profiles.push([cell.pos.v.toString(),nbt.encode({name:'',t:10,v:cell}).toString('base64')].join('|'));
+   for(const cell of roofCells.cells(chunk)){
+    profiles.push([cell.pos.v.toString(),roofCells.signature(cell)].join('|'));
     if(cell.version?.v!==2)legacy++;
     for(const w of cell.windows?.v.items||[]){windows++;if(w.w?.v[10])openWindows++;}
    }

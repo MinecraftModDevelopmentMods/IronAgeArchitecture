@@ -89,8 +89,14 @@ before your next edit. Keep the whole affected area loaded when building.
   correct reveal depth. It opens outward from its top hinge by 45 degrees.
   Point at a dormer wall or gable infill to add or replace a vertical casement instead.
 - **Gabled dormer** makes a small projecting gable, one to five blocks wide.
-- Dormer coverings overhang the front and cheeks by half a block. The bill includes
-  the extra covering. Existing roofs keep their saved shape; **Build / repair**
+- Both dormers build as bare frames with their walls and windows. Choose a
+  covering later through **Roofing** at the workbench, or fit individual sections
+  by hand. Deconstructing and rebuilding leaves the covering off again, even
+  when an older drawing still carries its former thatch, slate or clay choice.
+  The front wall supports the full-depth casement surround. The cheeks and
+  front infill sit slightly behind the timber at their joins.
+- Dormer coverings overhang the front and cheeks by half a block. The **Roofing**
+  page includes those extra sections in its material count. Existing roofs keep their saved shape; **Build / repair**
   applies the new edge when you are ready.
 - **Shed dormer** makes a wider front with a shallow roof. Leave one block at each
   end of the main roof. Both dormers join back before its ridge; lower or narrow
@@ -99,8 +105,8 @@ before your next edit. Keep the whole affected area loaded when building.
   you select either side or both. Its steep lower third and shallow upper part
   keep the standard roof's ridge height.
 - Choose all six timbers, raw or limewashed surrounds, either leading pattern,
-  cob, daub or tile-hung cheeks, and thatch, slate or clay covering. Materials
-  disabled in your configuration cannot be built.
+  and cob, daub or tile-hung cheeks. Choose thatch, slate or clay covering later
+  at the bench. Materials disabled in your configuration cannot be built.
 - **Remove** on a dormer window fills it back in. Remove the selected dormer in
   the controls to remove the whole projection. Drawing changes take effect only
   after construction at the bench.
@@ -115,8 +121,8 @@ reserve the cells crossed by open panes, without independent items or drops.
 The **bill** page lists additions, reused materials and returns; scroll to see the
 whole bill. Supply matching roof timber, or matching planks and sticks for timber,
 along with the listed ordinary wall pieces, complete leaded windows and coverings.
-Features include their framing, cheeks, glazing and covering. The main roof is
-initially a bare frame.
+Features include their framing, cheeks and glazing. The main roof and dormers
+start as bare frames; covering is paid for separately through **Roofing**.
 
 **Build / repair** changes only the affected owned sections. Removed materials are
 reused before extra supplies, and leftovers return to the bench. Unchanged roofs
@@ -124,9 +130,19 @@ keep their covering, fittings and window state. Cancel if necessary; completed
 sections remain and unused materials return. A saved job resumes after reload.
 Keep the bench loaded while it works. It never replaces ordinary walls or floors.
 
-Fit the main covering by clicking a sloping rafter with smart thatch, slate slopes
-or clay tile slopes. Sneak-use an empty hand to recover it. Different coverings
-can be swapped without replacing timber. Mining roofing, glazing or a fitting
+After building the frame, open **Roofing** at the bench. Click the material button
+to choose **Thatch**, **Slate** or **Clay tiles**. The page shows how many items are
+needed and how many are in the bench. Put Smart Thatch, Slate Roof or Clay Tile Roof
+in the material slots, then press **Apply roofing**. Each bare roof section costs
+one item, even when it crosses several blocks. Existing coverings, dormers,
+windows and timber stay in place. Keep the roof and bench loaded while it works.
+You can cancel partway through; fitted sections remain and unused supplies return.
+Saving and reloading also keeps the job and its reserved material.
+
+For individual sections, click a sloping rafter with the covering in your hand.
+Sneak-use an empty hand to recover it before choosing another material. You can
+then refit it by hand or use the bench to fill the bare section. This also works
+on older workbench roofs. Mining roofing, glazing or a fitting
 returns its ordinary item, including through a helper.
 
 ### Removing beams and deconstructing a roof
@@ -175,7 +191,8 @@ opens settings again, even over a block while in placement mode. The prompt stay
 visible while choosing a position.
 
 Use **Place roof window** for a flush rooflight on a sloping roof face. Its
-Rooflight option chooses the covering; gable windows use their timber, surround,
+Rooflight option matches the reveal to the planned covering. Fit the roofing
+separately at the bench or by hand. Gable windows use their timber, surround,
 leading and height.
 
 One click adds one column. Place neighbouring columns for a wider window, or stack

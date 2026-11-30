@@ -308,6 +308,30 @@ diagnosis. Flight recording substantially affected pauses in the observed Java 8
 runs, so keep those recordings separate from final gameplay timings. Slow-tick
 receipts include server-thread CPU time as well as elapsed time. -Reconnects 3
 exercises four login bursts per client without restarting the server.
+Use `-QueueDiagnostics` to record what each player is waiting for during login
+and travel. Each sample includes outstanding roof packets, snow updates, wall
+surveys and retries. The server also logs threads that take over 150 ms to reach
+a JVM safepoint. Failed workload stages write their final queue counts.
+For a snowy-city comparison, `-RoofSnow -WeatherWindow` gives both builds 45
+seconds of weather on arrival and each journey. The probe then stops the storm,
+records the queues and waits for every packet to drain and every client to match
+the server. Those checks share the stage's original three-minute deadline.
+Snow and thaw still run throughout construction.
+When several test suites share the host, `-BackgroundClientHeapMiB 896` lowers
+the heap limit for the offscreen clients. The visible client still has 1,536 MiB.
+The server defaults to 2 GiB. Pass `-ServerHeapMiB 4096` for a 4 GiB run.
+Keep the client limits fixed when comparing server heaps. With `-GcLog` the
+header of the server GC log records the heap limit the JVM actually used.
+For diagnostic recordings, `-ProfileSettings` selects a JFR settings file
+when used with `-Profile`.
+For autosave measurements, pass `-SaveTiming` on both runs. The probe records
+roof and snow save callback times alongside complete server ticks in
+`save-ticks.json`. Match ticks with a world-save event at the 900-tick interval
+to compare normal autosaves. Anvil queues chunk compression and region writes
+on its file I/O thread after the callbacks.
+If the Windows load clients crash in `OpenAL64.dll` before joining,
+`-OmitClientAudio` lets them use the game's silent fallback. It stages a local
+copy of the graphics and input libraries in the test folder.
 The former rounded-roof save benchmark has been retired with that storage engine.
 
 `scripts/invoke-multiplayer-probe.ps1` launches a headless Forge server and 1, 5 or
@@ -597,3 +621,63 @@ opens settings on sneak block-use, while the original Select tool remains.
 See [WINTER-ROOFS-PREVIEW.md](WINTER-ROOFS-PREVIEW.md) for snow storage, geometry,
 tick and packet budgets, runtime probes and the matched weather matrix.
 The 0.1.18 player candidate is local; publication remains a separate step.
+
+### Workbench covering
+
+RoofCovering quotes actual built profiles independently of the current drawing.
+It changes only bare COVER parts (or the original frame's covering metadata),
+without running the planner or dismantling the timber. A canonical paid sheet
+may span several cells; the quote and escrow charge once for that sheet.
+Already fitted sheets, including feature coverings, keep their material.
+
+Covering jobs share RoofDesignConstruction.Job, persisted escrow, cancellation,
+the bench's load queue and the global construction budget. They index the roof
+once, then validate and commit one whole paid sheet per step. The scheduler
+counts all its cells towards the shared 16-cell limit and never starts a sheet
+that would cross that limit. A sheet larger than 16 cells is rejected; normal
+planner sheets fit within it. Entity/window clearance is rechecked before each
+commit. No city survey, extra ticking block, mesh type or block ID is added.
+The job does not commit unbuilt drawing settings when covering finishes.
+
+RoofCoveringTest checks grouping and job tags. RoofDesignProbe adds six survival
+cases across current/legacy frames and all three materials, including chunk-border
+fragments, existing covering, entity clearance, exact cost, cancellation and
+restored jobs. RoofDesignClientProbe uses the actual material-selection and Apply
+roofing packets in survival, checks the quoted supply, and captures the new page.
+
+### Saved timber and infill joins
+
+The earlier dormer recess did not address every horizontal/sloping cap or saved
+profile. RoofMeshes now subtracts coplanar timber footprints from infill faces
+when compiling its cached local mesh. The cut polygons keep the infill's material,
+part index and winding. Non-overlapping surfaces are left alone, and the original
+conservative collision boxes stay in place. Saved profiles, paid parts, recipes
+and construction jobs are unchanged. This adds no world survey or per-frame work.
+
+DormerGeometryTest covers the valid pitches, three frame styles, both ridge axes
+and both dormer types. It checks block-border faces too. RoofTimberJointTest checks
+flat and sloping saved joints, exposed plaster area, exact ray targets and collision.
+For a read-only saved fixture, set IAA_ROOF_FIXTURE to a compressed NBT compound
+containing a cells list. The optional test proves the original overlap from the
+parts separately and checks the combined mesh. Its fixture is kept outside the repo.
+The client probe's IAA_DORMER_JOIN_WORLD mode opens a disposable copy supplied through
+-CitySource, captures the original house and verifies that profiles stay unchanged
+without calling the workbench. These environment variables belong to test tools;
+players do not need them.
+
+### Frame-first dormers
+
+The dormer solver now emits bare COVER footprints, just like the main roof.
+RoofFeature.cover remains serialized for compatibility and still sets the flush
+rooflight reveal; it no longer supplies a dormer covering. The clipboard directs
+dormer roofing to the bench. Existing placed covers remain untouched, and the
+construction quote inherits their material by canonical part ID during repairs.
+A complete deconstruction removes those actual parts, so rebuilding creates bare
+sections without spending recovered roofing. RoofCovering fills both families
+using the same paid-unit counting, escrow and queued work.
+
+RoofDesignTest covers older drawing choices after serialization. The runtime
+covering probe also builds both dormer types, applies roofing at the bench,
+checks preservation during repair, deconstructs and rebuilds with the recovered
+roofing still in inventory. The client probe captures a bare dormer before its
+Roofing action covers the main roof and dormers together.

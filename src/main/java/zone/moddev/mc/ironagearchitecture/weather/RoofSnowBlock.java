@@ -27,7 +27,7 @@ public final class RoofSnowBlock extends Block {
     @Override public boolean isReplaceable(IBlockAccess w,BlockPos p){return true;}
     @Override public AxisAlignedBB getCollisionBoundingBox(IBlockState s,World w,BlockPos p){return NULL_AABB;}
     @Override public AxisAlignedBB getBoundingBox(IBlockState s,IBlockAccess w,BlockPos p){AxisAlignedBB result=null;for(AxisAlignedBB b:SnowView.at(w,p).boxes())result=result==null?b:result.union(b);return result==null?new AxisAlignedBB(0,0,0,1,1,1):result;}
-    @Override public void addCollisionBoxToList(IBlockState s,World w,BlockPos p,AxisAlignedBB query,List<AxisAlignedBB> out,@Nullable Entity entity){for(AxisAlignedBB b:SnowView.at(w,p).boxes())addCollisionBoxToList(p,query,out,b);}
+    @Override public void addCollisionBoxToList(IBlockState s,World w,BlockPos p,AxisAlignedBB query,List<AxisAlignedBB> out,@Nullable Entity entity){zone.moddev.mc.ironagearchitecture.roof.RoofMeshes.addCollisionBoxes(SnowView.at(w,p).boxes(),p,query,out);}
     @Override public RayTraceResult collisionRayTrace(IBlockState s,World w,BlockPos p,Vec3d a,Vec3d b){return SnowView.at(w,p).trace(p,a,b,null);}
     @Override public List<ItemStack> getDrops(IBlockAccess w,BlockPos p,IBlockState s,int fortune){return Collections.emptyList();}
     @Override public Item getItemDropped(IBlockState s,Random r,int fortune){return null;}

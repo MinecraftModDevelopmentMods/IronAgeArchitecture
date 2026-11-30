@@ -10,12 +10,74 @@ public final class RoofCell {
     public final BlockPos owner;
     public final int[] timber,skin;
     public final boolean designed;
+    final boolean coveredInCell;
     public final List<RoofPart> parts;
     public final List<RoofWindow> windows;
-    public RoofCell(UUID plan,BlockPos owner,int[] timber,int[] skin){this.plan=plan;this.owner=owner;this.timber=timber.clone();this.skin=skin.clone();designed=false;parts=Collections.emptyList();windows=Collections.emptyList();}
-    public RoofCell(UUID plan,BlockPos owner,List<RoofPart> parts,List<RoofWindow> windows){this.plan=plan;this.owner=owner;List<RoofPart> ps=new ArrayList<>(parts);ps.sort(Comparator.comparing(a->a.id));List<RoofWindow> ws=new ArrayList<>(windows);ws.sort(Comparator.comparing(a->a.id));this.parts=Collections.unmodifiableList(ps);this.windows=Collections.unmodifiableList(ws);designed=true;List<Integer> a=new ArrayList<>(),b=new ArrayList<>();for(RoofPart p:ps){List<Integer> list=p.kind==RoofPart.COVER?b:p.kind==RoofPart.TIMBER||p.kind==RoofPart.FASCIA||p.kind==RoofPart.SOFFIT?a:null;if(list!=null)for(int i:p.data)list.add(i);}timber=ints(a);skin=ints(b);}
-    public int estimatedBytes(){int n=160;if(!designed)return n+4*(timber.length+skin.length);for(RoofPart p:parts)n+=128+p.id.length()*3+p.data.length*4;for(RoofWindow w:windows)n+=224+w.id.length()*3;return n;}
-    private static int[] ints(List<Integer> a){int[] b=new int[a.size()];for(int i=0;i<b.length;i++)b[i]=a.get(i);return b;}
+    public RoofCell(UUID plan,BlockPos owner,int[] timber,int[] skin){this.plan=plan;this.owner=owner;this.timber=timber.clone();this.skin=skin.clone();designed=false;coveredInCell=false;parts=Collections.emptyList();windows=Collections.emptyList();}
+    public RoofCell(UUID plan,BlockPos owner,List<RoofPart> parts,List<RoofWindow> windows){
+        this.plan=plan;
+        this.owner=owner;
+        this.parts=orderedParts(parts);
+        if(windows.isEmpty()) this.windows=Collections.emptyList();
+        else {
+            List<RoofWindow> sorted=new ArrayList<>(windows);
+            sorted.sort(Comparator.comparing(w->w.id));
+            this.windows=Collections.unmodifiableList(sorted);
+        }
+        designed=true;
+        timber=geometry(this.parts,false);
+        skin=geometry(this.parts,true);
+        coveredInCell=hasCoverInCell(this.parts);
+    }
+    // A clipped surface can span two cells. Only its centre's cell blocks light.
+    private static boolean hasCoverInCell(List<RoofPart> parts) {
+        for (int p=0;p<parts.size();p++) {
+            RoofPart part=parts.get(p);
+            if (part.kind!=RoofPart.COVER || part.material<=0) continue;
+            int[] data=part.data;
+            for (int i=0;i<data.length;i+=8) {
+                double height=(data[i+7]&4)!=0 ? (data[i+3]+data[i+4]+data[i+5])/3.0 : (data[i+4]+data[i+5])*.5;
+                if (height>=0 && height<32) return true;
+            }
+        }
+        return false;
+    }
+    private static List<RoofPart> orderedParts(List<RoofPart> parts) {
+        if(parts.isEmpty()) return Collections.emptyList();
+        List<RoofPart> sorted=new ArrayList<>(parts);
+        sorted.sort(Comparator.comparing(p->p.id));
+        return Collections.unmodifiableList(sorted);
+    }
+    private static boolean contributes(int kind, boolean covering) {
+        return covering?kind==RoofPart.COVER:kind==RoofPart.TIMBER||kind==RoofPart.FASCIA||kind==RoofPart.SOFFIT;
+    }
+    private static int[] geometry(List<RoofPart> parts, boolean covering) {
+        int length=0;
+        for(int i=0;i<parts.size();i++) {
+            RoofPart p=parts.get(i);
+            if(contributes(p.kind,covering)) length+=p.data.length;
+        }
+        int[] data=new int[length];
+        int index=0;
+        for(int i=0;i<parts.size();i++) {
+            RoofPart p=parts.get(i);
+            if(contributes(p.kind,covering)) {
+                System.arraycopy(p.data,0,data,index,p.data.length);
+                index+=p.data.length;
+            }
+        }
+        return data;
+    }
+    public int estimatedBytes(){
+        int n=160;
+        if(!designed)return n+4*(timber.length+skin.length);
+        for(int i=0;i<parts.size();i++) {
+            RoofPart p=parts.get(i);
+            n+=128+p.id.length()*3+p.data.length*4;
+        }
+        for(int i=0;i<windows.size();i++) n+=224+windows.get(i).id.length()*3;
+        return n;
+    }
     public boolean empty(){return designed&&parts.isEmpty()&&windows.isEmpty();}
     public boolean timber(){return timber.length>0;}
     public boolean coverable(){return skin.length>0;}

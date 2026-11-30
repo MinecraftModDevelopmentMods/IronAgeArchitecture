@@ -30,7 +30,9 @@ public final class SmartCobEvents {
         if(world.isRemote||!zone.moddev.mc.ironagearchitecture.ArchitectureConfig.smartCob||SmartThatchEvents.applying(world))return;
         SmartCobData data=SmartCobData.get(world);boolean relevant=world.isBlockLoaded(pos)&&world.getBlockState(pos).getBlock() instanceof SmartCobBlock;
         if(relevant&&!data.contains(pos))data.put(pos,SmartCobProfile.SQUARE);
-        for(int x=-1;x<=1&&!relevant;x++)for(int z=-1;z<=1&&!relevant;z++)relevant=!data.chunk((pos.getX()>>4)+x,(pos.getZ()>>4)+z).isEmpty();
+        for(int x=(pos.getX()-2)>>4;x<=(pos.getX()+2)>>4&&!relevant;x++)
+            for(int z=(pos.getZ()-2)>>4;z<=(pos.getZ()+2)>>4&&!relevant;z++)
+                relevant=!data.chunk(x,z).isEmpty();
         if(relevant){CHANGES.computeIfAbsent(world,w->new LinkedHashSet<>()).add(pos.toImmutable());SmartShapeDirtyData.get(world).add(SmartShapeDirtyData.COB,pos,1);}
     }
     public static boolean pending(World world){return ACTIVE.containsKey(world)||!CHANGES.getOrDefault(world,new LinkedHashSet<>()).isEmpty()||!DIRTY.getOrDefault(world,new LinkedHashSet<>()).isEmpty();}
@@ -39,8 +41,10 @@ public final class SmartCobEvents {
         while(edits!=null&&!edits.isEmpty()&&System.nanoTime()<deadline) {
             Iterator<BlockPos> i=edits.iterator();BlockPos pos=i.next();i.remove();
             if(world.isBlockLoaded(pos)&&!(world.getBlockState(pos).getBlock() instanceof SmartCobBlock)){Map<BlockPos,SmartCobPlanner.Snapshot> known=LAYOUTS.get(world);if(known!=null)known.remove(pos);if(data.put(pos,null))send(world,pos,Collections.singletonMap(pos.toLong(),null),false);}
-            if(!data.contains(pos))SmartShapeDirtyData.get(world).clear(SmartShapeDirtyData.COB,pos,1);
-            for(int x=-2;x<=2;x++)for(int y=-2;y<=2;y++)for(int z=-2;z<=2;z++){BlockPos at=pos.add(x,y,z);if(active!=null&&active.snapshot.members.contains(at))active.stale=true;if(data.contains(at)){queue.add(at);SmartShapeDirtyData.get(world).add(SmartShapeDirtyData.COB,at,1);}}
+            SmartShapeDirtyData pending=SmartShapeDirtyData.get(world);
+            if(!data.contains(pos))pending.clear(SmartShapeDirtyData.COB,pos,1);
+            Set<BlockPos> members=active==null||active.stale?Collections.emptySet():active.snapshot.members;
+            if(queueNearby(data,pos,members,queue,pending))active.stale=true;
         }
         if(edits!=null&&!edits.isEmpty())return work;
         if(active!=null) {
@@ -64,6 +68,34 @@ public final class SmartCobEvents {
             ACTIVE.put(world,new Work(snapshot,result));return work;
         }return work;
     }
+    /** Resolve each touched chunk once. Only positions kept past this scan need an immutable copy. */
+    static boolean queueNearby(SmartCobData data,BlockPos pos,Set<BlockPos> members,Set<BlockPos> queue,SmartShapeDirtyData pending) {
+        int minX=pos.getX()-2,maxX=pos.getX()+2,minZ=pos.getZ()-2,maxZ=pos.getZ()+2;
+        int minY=Math.max(0,pos.getY()-2),maxY=Math.min(255,pos.getY()+2);
+        int nearZ=minZ>>4,farZ=maxZ>>4;
+        BlockPos.MutableBlockPos cursor=new BlockPos.MutableBlockPos();
+        boolean stale=false;
+        for(int cx=minX>>4;cx<=maxX>>4;cx++) {
+            Map<Long,SmartCobProfile> near=data.chunk(cx,nearZ);
+            Map<Long,SmartCobProfile> far=nearZ==farZ?near:data.chunk(cx,farZ);
+            if(near.isEmpty()&&far.isEmpty()&&members.isEmpty())continue;
+            // The linked queue's first wall is the survey seed. Keep the existing x, y, z edit order.
+            for(int x=Math.max(minX,cx*16);x<=Math.min(maxX,cx*16+15);x++)
+                for(int y=minY;y<=maxY;y++)
+                    for(int z=minZ;z<=maxZ;z++) {
+                        cursor.setPos(x,y,z);
+                        if(!stale&&!members.isEmpty()&&members.contains(cursor))stale=true;
+                        Map<Long,SmartCobProfile> cells=(z>>4)==nearZ?near:far;
+                        if(!cells.isEmpty()&&cells.containsKey(cursor.toLong())) {
+                            BlockPos at=cursor.toImmutable();
+                            queue.add(at);
+                            pending.add(SmartShapeDirtyData.COB,at,1);
+                        }
+                    }
+        }
+        return stale;
+    }
+
     private static boolean obstructed(World world,SmartCobData data,Map<BlockPos,SmartCobProfile> plan) {
         for(Map.Entry<BlockPos,SmartCobProfile> entry:plan.entrySet()) {
             if(entry.getValue().equals(data.profile(entry.getKey())))continue;java.awt.geom.Area added=entry.getValue().area();added.subtract(data.profile(entry.getKey()).area());if(added.isEmpty())continue;
@@ -126,8 +158,12 @@ public final class SmartCobEvents {
     }
     @SubscribeEvent public void unloaded(WorldEvent.Unload event){DIRTY.remove(event.getWorld());WATCHERS.remove(event.getWorld());RETRIES.remove(event.getWorld());CHANGES.remove(event.getWorld());DEFERRED.remove(event.getWorld());LAYOUTS.remove(event.getWorld());Work active=ACTIVE.remove(event.getWorld());if(active!=null)active.result.cancel(true);}
 
+    public static void changed(World world,BlockPos pos,IBlockState old,IBlockState next){
+        if(old==next||old.getBlock() instanceof SmartCobBlock&&next.getBlock() instanceof SmartCobBlock)return;
+        if(SmartCobPlanner.fixedContact(old,world,pos)||SmartCobPlanner.fixedContact(next,world,pos))changed(world,pos);
+    }
     private static final class Listener implements IWorldEventListener {
-        public void notifyBlockUpdate(World w,BlockPos p,IBlockState old,IBlockState next,int flags){if(old==next||old.getBlock() instanceof SmartCobBlock&&next.getBlock() instanceof SmartCobBlock)return;if((SmartThatchBlock.roof(old)||old.getBlock().isAir(old,w,p))&&(SmartThatchBlock.roof(next)||next.getBlock().isAir(next,w,p)))return;changed(w,p);}
+        public void notifyBlockUpdate(World w,BlockPos p,IBlockState old,IBlockState next,int flags){changed(w,p,old,next);}
         public void notifyLightSet(BlockPos pos){}
         public void markBlockRangeForRenderUpdate(int a,int b,int c,int d,int e,int f){}
         public void playSoundToAllNearExcept(net.minecraft.entity.player.EntityPlayer p,net.minecraft.util.SoundEvent s,net.minecraft.util.SoundCategory c,double x,double y,double z,float v,float pitch){}

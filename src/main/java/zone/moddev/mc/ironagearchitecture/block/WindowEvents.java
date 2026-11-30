@@ -16,26 +16,36 @@ public final class WindowEvents {
     @SubscribeEvent public void loaded(ChunkEvent.Load event) {
         if(!(event.getWorld() instanceof WorldServer)||zone.moddev.mc.ironagearchitecture.ArchitectureBlocks.WINDOW_LEAF==null) return;
         WorldServer world=(WorldServer)event.getWorld();Chunk chunk=event.getChunk();
-        SmartChunkWork.enqueue(world,chunk,"windows",()->{
-            if(!world.isBlockLoaded(new BlockPos(chunk.xPosition*16,64,chunk.zPosition*16))) return;
-            scan(world,chunk);
+        world.addScheduledTask(()->{
+            queueBorder(world,chunk);
             for(int dx=-1;dx<=1;dx++) for(int dz=-1;dz<=1;dz++) {
                 if(dx==0&&dz==0) continue;
                 int x=chunk.xPosition+dx,z=chunk.zPosition+dz;BlockPos pos=new BlockPos(x*16,64,z*16);
-                if(world.isBlockLoaded(pos)) scan(world,world.getChunkFromBlockCoords(pos));
+                if(world.isBlockLoaded(pos)) queueBorder(world,world.getChunkFromBlockCoords(pos));
             }
         });
+    }
+    private void queueBorder(WorldServer world,Chunk chunk){
+        SmartChunkWork.enqueue(world,chunk,"windows",()->scan(world,chunk));
     }
     private void scan(WorldServer world,Chunk chunk) {
         ExtendedBlockStorage[] sections=chunk.getBlockStorageArray();
         for(int s=0;s<sections.length;s++) if(sections[s]!=null&&!sections[s].isEmpty()) for(int y=0;y<16;y++) for(int edge=0;edge<16;edge++) {
             for(int inset=0;inset<2;inset++) {
-                repair(world,new BlockPos(chunk.xPosition*16+inset, s*16+y,chunk.zPosition*16+edge));
-                repair(world,new BlockPos(chunk.xPosition*16+15-inset,s*16+y,chunk.zPosition*16+edge));
-                repair(world,new BlockPos(chunk.xPosition*16+edge,s*16+y,chunk.zPosition*16+inset));
-                repair(world,new BlockPos(chunk.xPosition*16+edge,s*16+y,chunk.zPosition*16+15-inset));
+                repair(world,chunk,sections[s],inset,y,edge);
+                repair(world,chunk,sections[s],15-inset,y,edge);
+                if(edge>=2&&edge<14){
+                    repair(world,chunk,sections[s],edge,y,inset);
+                    repair(world,chunk,sections[s],edge,y,15-inset);
+                }
             }
         }
     }
-    private void repair(WorldServer world,BlockPos pos){Block block=world.getBlockState(pos).getBlock();if(block instanceof WindowBlock) WindowController.neighbor(world,pos);else if(block instanceof WindowLeafBlock) WindowController.repair(world,pos);}
+    private void repair(WorldServer world,Chunk chunk,ExtendedBlockStorage section,int x,int y,int z){
+        Block block=section.get(x,y,z).getBlock();
+        if(!(block instanceof WindowBlock)&&!(block instanceof WindowLeafBlock))return;
+        BlockPos pos=new BlockPos(chunk.xPosition*16+x,section.getYLocation()+y,chunk.zPosition*16+z);
+        if(block instanceof WindowBlock)WindowController.neighbor(world,pos);
+        else WindowController.repair(world,pos);
+    }
 }

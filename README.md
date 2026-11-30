@@ -54,12 +54,19 @@ Every bench comes with its clipboard ready on top. Sneak-use an empty hand to
 take it, or lift it from the tool slot. Use it on the bench to put it back.
 The clipboard is removed when its bench is broken. Walk around your personal preview. Add openable roof
 windows, gabled or wide shed dormers, or turn either roof side into a mansard.
-Choose the timber, leading, wall finish and covering for each feature. Undo and redo
+Choose the timber, leading and wall finish for each feature. Undo and redo
 let you try changes before committing to them.
 
 Return to the bench to check what to add, reuse and recover. Supply the materials
-and build the changed sections. Dormers include their cheeks, windows and covering;
-fit the main roof's thatch, slate or clay tiles by hand. The bench can close each gable
+and build the changed sections. Dormers include their framing, cheeks and windows.
+Their roofs start bare, just like the main roof. The clipboard leaves the covering
+to the workbench instead of choosing thatch for you.
+Once the frame is built, open **Roofing** at the bench. Choose thatch, slate or
+clay tiles, supply the displayed amount and press **Apply roofing**. It fills bare
+sections and keeps any covering already fitted. You can still fit individual
+sections by holding Smart Thatch, Slate Roof or Clay Tile Roof and clicking a
+sloping rafter or batten.
+The bench can close each gable
 with matching cob, framed daub or hanging tiles, cut to meet the roof slope.
 Choose each end separately on its gables page, or leave it open. Unchanged sections keep their
 covering and window state. Fit existing gutters to the planned fascia, and add a

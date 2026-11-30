@@ -20,20 +20,25 @@ public final class SmartCobData extends WorldSavedData {
     }
     public SmartCobProfile profile(BlockPos pos){return chunk(pos.getX()>>4,pos.getZ()>>4).getOrDefault(pos.toLong(),SmartCobProfile.SQUARE);}
     public boolean contains(BlockPos pos){return chunk(pos.getX()>>4,pos.getZ()>>4).containsKey(pos.toLong());}
-    public Map<Long,SmartCobProfile> chunk(int x,int z){return chunks.getOrDefault(SmartWallData.chunkKey(x,z),Collections.emptyMap());}
-    public void clearChunk(int x,int z){chunks.remove(SmartWallData.chunkKey(x,z));}
+    // Mixing the two coordinates prevents Java 8 Long hashes from colliding along city diagonals.
+    // Persisted page coordinates and the block positions sent to clients keep their original format.
+    private static long lookupKey(int x,int z) {
+        return it.unimi.dsi.fastutil.HashCommon.mix(SmartWallData.chunkKey(x,z));
+    }
+    public Map<Long,SmartCobProfile> chunk(int x,int z){return chunks.getOrDefault(lookupKey(x,z),Collections.emptyMap());}
+    public void clearChunk(int x,int z){chunks.remove(lookupKey(x,z));}
     public boolean put(BlockPos pos,SmartCobProfile profile) {
-        long key=SmartWallData.chunkKey(pos.getX()>>4,pos.getZ()>>4);
+        long key=lookupKey(pos.getX()>>4,pos.getZ()>>4);
         if(profile==null) {Map<Long,SmartCobProfile> cells=chunks.get(key);if(cells==null||cells.remove(pos.toLong())==null) return false;}
         else {Map<Long,SmartCobProfile> cells=chunks.computeIfAbsent(key,k->new ConcurrentHashMap<>());if(profile.equals(cells.get(pos.toLong())))return false;cells.put(pos.toLong(),profile);}
         if(pages==null)markDirty();else pages.dirty(SmartShapePages.key(pos.getX()>>4,pos.getZ()>>4));return true;
     }
     @Override public boolean isDirty(){return pages==null&&super.isDirty();}
     private void attach(World world){SmartShapePages opened=new SmartShapePages(world,NAME+"_page",this::page);
-        for(NBTTagCompound patch:opened.loaded()){long key=patch.getLong("page");int x=(int)(key>>32),z=(int)key;for(int dx=0;dx<2;dx++)for(int dz=0;dz<2;dz++)chunks.remove(SmartWallData.chunkKey(x*2+dx,z*2+dz));SmartCobData local=new SmartCobData();local.readFromNBT(patch);chunks.putAll(local.chunks);}
+        for(NBTTagCompound patch:opened.loaded()){long key=patch.getLong("page");int x=(int)(key>>32),z=(int)key;for(int dx=0;dx<2;dx++)for(int dz=0;dz<2;dz++)chunks.remove(lookupKey(x*2+dx,z*2+dz));SmartCobData local=new SmartCobData();local.readFromNBT(patch);chunks.putAll(local.chunks);}
         pages=opened;opened.restored();setDirty(false);
     }
-    private NBTTagCompound page(long key){SmartCobData local=new SmartCobData();int x=(int)(key>>32),z=(int)key;for(int dx=0;dx<2;dx++)for(int dz=0;dz<2;dz++){long chunk=SmartWallData.chunkKey(x*2+dx,z*2+dz);Map<Long,SmartCobProfile> values=chunks.get(chunk);if(values!=null)local.chunks.put(chunk,values);}return local.writeToNBT(new NBTTagCompound());}
+    private NBTTagCompound page(long key){SmartCobData local=new SmartCobData();int x=(int)(key>>32),z=(int)key;for(int dx=0;dx<2;dx++)for(int dz=0;dz<2;dz++){long chunk=lookupKey(x*2+dx,z*2+dz);Map<Long,SmartCobProfile> values=chunks.get(chunk);if(values!=null)local.chunks.put(chunk,values);}return local.writeToNBT(new NBTTagCompound());}
     @Override public void readFromNBT(NBTTagCompound root) {
         chunks.clear();java.util.List<SmartCobProfile> palette=new java.util.ArrayList<>();NBTTagList dictionary=root.getTagList("profiles",10);
         for(int i=0;i<dictionary.tagCount();i++)palette.add(new SmartCobProfile(dictionary.getCompoundTagAt(i).getIntArray("v")));

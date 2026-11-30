@@ -45,7 +45,9 @@ public final class SmartCobProfile {
     }
     public List<AxisAlignedBB> boxes() {
         if(boxes==null) {
-            Area shape=area();List<AxisAlignedBB> result=new ArrayList<>();
+            // Area.intersects allocates a crossing table for each of the 1,024 raster cells.
+            // Walk the same normalized contour using Path2D's primitive rectangle crossings.
+            Path2D.Double shape=new Path2D.Double(area());List<AxisAlignedBB> result=new ArrayList<>();
             for(int z=0;z<32;z++) for(int x=0;x<32;) {
                 if(!shape.intersects(x/32.0,z/32.0,1/32.0,1/32.0)) {x++;continue;}
                 int start=x++;

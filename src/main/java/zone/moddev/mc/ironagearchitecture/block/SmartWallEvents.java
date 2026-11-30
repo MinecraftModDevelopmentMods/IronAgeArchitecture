@@ -12,6 +12,7 @@ import net.minecraftforge.event.world.*;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import zone.moddev.mc.ironagearchitecture.SmartWallNetwork;
+import zone.moddev.mc.ironagearchitecture.weather.RoofSnowBlock;
 
 /** Coalesced server work, bounded per tick. Idle walls are read directly from their saved layout. */
 public final class SmartWallEvents {
@@ -95,8 +96,14 @@ public final class SmartWallEvents {
     }
     @SubscribeEvent public void unloaded(WorldEvent.Unload event){DIRTY.remove(event.getWorld());WATCHERS.remove(event.getWorld());CHANGES.remove(event.getWorld());DEFERRED.remove(event.getWorld());Work active=ACTIVE.remove(event.getWorld());if(active!=null)active.result.cancel(true);}
 
+    public static void changed(World world,BlockPos pos,IBlockState old,IBlockState next){
+        // An empty space and the seasonal snow occupying it are identical in the framing grid.
+        if(old.getBlock() instanceof RoofSnowBlock&&next.getBlock().isAir(next,world,pos)
+                ||next.getBlock() instanceof RoofSnowBlock&&old.getBlock().isAir(old,world,pos))return;
+        changed(world,pos);
+    }
     private static final class Listener implements IWorldEventListener {
-        public void notifyBlockUpdate(World w,BlockPos p,IBlockState old,IBlockState next,int flags){changed(w,p);}
+        public void notifyBlockUpdate(World w,BlockPos p,IBlockState old,IBlockState next,int flags){changed(w,p,old,next);}
         public void notifyLightSet(BlockPos pos){}
         public void markBlockRangeForRenderUpdate(int a,int b,int c,int d,int e,int f){}
         public void playSoundToAllNearExcept(net.minecraft.entity.player.EntityPlayer p,net.minecraft.util.SoundEvent s,net.minecraft.util.SoundCategory c,double x,double y,double z,float v,float pitch){}

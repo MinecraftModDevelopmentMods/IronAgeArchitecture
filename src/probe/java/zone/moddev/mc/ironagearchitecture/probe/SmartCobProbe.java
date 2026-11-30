@@ -12,6 +12,7 @@ import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.util.*;
 import zone.moddev.mc.ironagearchitecture.*;
 import zone.moddev.mc.ironagearchitecture.block.*;
+import zone.moddev.mc.ironagearchitecture.weather.SnowRuntime;
 
 final class SmartCobProbe {
     private static void require(boolean ok,String message){if(!ok)throw new IllegalStateException("Smart cob: "+message);}
@@ -49,6 +50,7 @@ final class SmartCobProbe {
         world.setBlockState(at,block.getDefaultState(),2);flush(world);world.setBlockToAir(at);flush(world);require(!data.contains(at),"removed owner clears its profile");
         // An edit may fill a previously rounded corner, but cannot grow into a player/entity.
         world.setBlockState(at,block.getDefaultState(),2);flush(world);SmartCobProfile rounded=data.profile(at);
+        if(ArchitectureConfig.roofSnow&&!ArchitectureBlocks.ROOFS.isEmpty())checkSnowContact(world,at,rounded);
         net.minecraft.entity.item.EntityArmorStand inCorner=new net.minecraft.entity.item.EntityArmorStand(world,at.getX()+.01,at.getY(),at.getZ()+.01);
         inCorner.setEntityBoundingBox(new AxisAlignedBB(at.getX()+.07,at.getY()+.1,at.getZ()+.07,at.getX()+.09,at.getY()+.9,at.getZ()+.09));world.spawnEntity(inCorner);
         world.setBlockState(at.west(),Blocks.STONE.getDefaultState(),3);world.setBlockState(at.north(),Blocks.STONE.getDefaultState(),3);
@@ -77,6 +79,45 @@ final class SmartCobProbe {
             require(WindowController.toggle(world,opening,null)&&!world.getBlockState(opening).getValue(WindowBlock.OPEN),"window closes beside cob reveals");flush(world);
         }
         System.out.println("IAA_SMART_COB_PASS oneId=true metadata=16 mixedFinish=true collision=true ray=true chunkBorder=true saved=true packets=true entityRetry=true bounds=true noIdleWork=true");
+    }
+    private static void checkSnowContact(WorldServer world,BlockPos corner,SmartCobProfile rounded){
+        BlockPos helper=corner.west(),roof=helper.down(),timber=helper.west();
+        world.setBlockState(roof,ArchitectureBlocks.ROOFS.get(0).getDefaultState(),3);
+        if(!ArchitectureBlocks.SMART_WALLS.isEmpty())
+            world.setBlockState(timber,ArchitectureBlocks.SMART_WALLS.get(0).getDefaultState(),3);
+        flush(world);
+        SmartCobData data=SmartCobData.get(world);
+        SmartCobPlanner.Snapshot bare=SmartCobPlanner.capture(world,corner);
+        require(bare!=null&&rounded.equals(data.profile(corner)),"rounded corner beside the lower roof");
+        require(SnowRuntime.setLevel(world,roof,9)&&world.getBlockState(helper).getBlock()==ArchitectureBlocks.ROOF_SNOW,
+                "a real snow helper forms beside the corner");
+        // FMLServerStarted runs before new chunks tick. Also exercise the paired notifications
+        // that Forge delivers to world listeners on a populated, ticking chunk.
+        IBlockState air=Blocks.AIR.getDefaultState(),snow=world.getBlockState(helper);
+        world.notifyBlockUpdate(helper,air,snow,2);
+        world.notifyNeighborsOfStateChange(helper,ArchitectureBlocks.ROOF_SNOW);
+        require(!SmartCobEvents.pending(world)&&!SmartWallEvents.pending(world),"snow growth queues no wall surveys");
+        require(bare.sameLayout(SmartCobPlanner.capture(world,corner))&&rounded.equals(data.profile(corner)),
+                "deep snow keeps the curved corner and planner contacts");
+        require(SnowRuntime.setLevel(world,roof,0)&&world.isAirBlock(helper),"snow removal clears its helper");
+        world.notifyBlockUpdate(helper,snow,air,2);
+        require(!SmartCobEvents.pending(world)&&!SmartWallEvents.pending(world),"snow removal queues no wall surveys");
+        require(bare.sameLayout(SmartCobPlanner.capture(world,corner))&&rounded.equals(data.profile(corner)),
+                "bare corner keeps its original curve");
+        require(SnowRuntime.setLevel(world,roof,9)&&world.getBlockState(helper).getBlock()==ArchitectureBlocks.ROOF_SNOW,
+                "restore the helper before replacing it with a solid block");
+        require(world.setBlockState(helper,Blocks.STONE.getDefaultState(),3)&&world.getBlockState(helper).getBlock()==Blocks.STONE,
+                "replacing a helper clears the snow and keeps the placed stone");
+        require(SmartCobEvents.pending(world),"replacing the snow with a solid still queues a survey");
+        flush(world);
+        require(!rounded.equals(data.profile(corner))&&data.profile(corner).area().contains(.01,.5),
+                "the cob wall meets the newly placed solid");
+        world.setBlockToAir(helper);
+        world.setBlockToAir(roof);
+        if(!ArchitectureBlocks.SMART_WALLS.isEmpty())world.setBlockToAir(timber);
+        flush(world);
+        require(rounded.equals(data.profile(corner)),"removing the solid restores the curved corner");
+        System.out.println("IAA_SNOW_WALL_CONTACT_PASS growth=true removal=true noWallSurveys=true structuralReplacement=true");
     }
     private static void flush(WorldServer world){ProbeShapes.flush(world);require(!SmartCobEvents.pending(world),"survey queue did not drain");}
 }
