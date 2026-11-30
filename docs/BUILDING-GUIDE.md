@@ -38,11 +38,26 @@ New window styles and half-depth cob pieces remain later work.
 
 ## Drawing a roof at the workbench
 
-Lay a rectangular attic floor from full timber floor pieces and put the bench on
-it. A complete ring of full-depth walls at the same height, immediately outside the floor, lets
-the bench recognise an inset floor. The older floor-over-wall arrangement also
-works. Use **Floor: Inset** or **Wall top** to choose explicitly. Complete the floor
-perimeter or trim the rectangle; stairwells may stay inside.
+Lay a rectangular attic floor from full timber floor pieces **between** the walls,
+at the same block level as the top wall course, and put the bench on it. The bench
+recognises the wall ring and carries the roof over it. Complete the floor perimeter
+or trim the rectangle; stairwells may stay inside.
+
+For an existing floor laid on top of the walls, open **Floor** at the bench and
+choose **Fit floor inside**. Close attic windows and clear the space immediately
+below the floor first. The action lowers the interior floor and the bench one
+block, returning the outer floor pieces. It keeps the walls and lower windows in
+place. Leave at least a 4 x 4 floor inside the surrounding wall course.
+
+The screen closes when the bench moves. Open it at its new position and use
+**Build / repair** to rebuild the roof one block lower. Its drawing moves with the
+floor, including marked windows. Existing roof materials are reused through the
+normal bill. Floor orientation, wood and brackets are kept, as are stairwell holes.
+
+Fitting uses the construction queue and resumes after saving. Cancel keeps the
+completed pieces; choose **Fit floor inside** again to finish the move. Existing
+saves stay as they are until you choose this action. **Roof seat: Wall top** remains
+available for roofs where you deliberately want the floor over the walls.
 
 Craft the bench with paper, feather and paper across the top, three planks beneath,
 and a crafting table at the bottom centre. One matching plank above a stick makes

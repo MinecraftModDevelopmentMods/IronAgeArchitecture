@@ -25,11 +25,14 @@ public final class RoofDesignClientProbe {
     private int phase,ticks,shot,actions,coverMaterial=1;private Future<?> pending;final ArchitectWorkbench.Desk[] desks=new ArchitectWorkbench.Desk[5];
     private final Map<String,Object> result=new LinkedHashMap<>();private final List<String> shots=new ArrayList<>();private BlockPos windowAt,coverAt;
     private Map<Long,RoofCell> existingCells;
+    private RoofPlan oldFloor;private BlockPos oldBench;private UUID oldClipboardOwner;
+    private final Map<BlockPos,net.minecraft.block.state.IBlockState> floorWalls=new HashMap<>();
     private static void require(boolean ok,String message){if(!ok)throw new IllegalStateException(message);}
     @SubscribeEvent public void tick(TickEvent.ClientTickEvent e){if(e.phase!=TickEvent.Phase.END||phase==99)return;try{advance();}catch(Throwable failure){failure.printStackTrace();finish(failure.toString());}}
     private void next(int p){phase=p;ticks=0;System.out.println("IAA_ROOF_DESIGN_PHASE "+p);}
     private boolean done()throws Exception{if(pending==null)return true;if(!pending.isDone())return false;pending.get();pending=null;return true;}
     private void advance()throws Exception{Minecraft mc=Minecraft.getMinecraft();ticks++;if(ticks>1600)throw new IllegalStateException("Roof design timeout in phase "+phase+"; "+(desks[0]==null?"":desks[0].status));
+        if(System.getenv("IAA_INSET_FLOOR_WORLD")!=null){insetFloor(mc);return;}
         if(System.getenv("IAA_DORMER_JOIN_WORLD")!=null){existingDormer(mc);return;}
         if(phase==0&&mc.currentScreen instanceof GuiMainMenu&&ticks>50){mc.gameSettings.pauseOnLostFocus=false;mc.gameSettings.showInventoryAchievementHint=false;String name=System.getProperty("iaa.previewName","Roof Design Preview");require(!new java.io.File(mc.mcDataDir,"saves/"+name).exists(),"fresh preview world");mc.launchIntegratedServer(name,name,new WorldSettings(137,GameType.CREATIVE,false,false,WorldType.FLAT));next(1);return;}
         if(phase==1&&mc.player!=null){mc.displayGuiScreen(null);pending=mc.getIntegratedServer().addScheduledTask(()->scene(mc));next(2);return;}
@@ -96,6 +99,40 @@ public final class RoofDesignClientProbe {
         if(phase==137&&done()&&ticks>60){verify(mc);capture(mc,"26-rebuilt-comparison.png");result.put("nativeRebuildAfterDeconstruct",true);finish("");}
     }
     private static EntityPlayerMP serverPlayer(Minecraft mc){return mc.getIntegratedServer().getPlayerList().getPlayerByUUID(mc.player.getUniqueID());}
+    private void floorView(Minecraft mc){double middle=(oldFloor.minZ+oldFloor.maxZ+1)*.5;camera(mc,oldFloor.maxX+8,oldFloor.floorY+1,middle+4,oldFloor.maxX+.5,oldFloor.floorY+.5,middle);}
+    private void floorBench(Minecraft mc){BlockPos p=desks[0].getPos();double ridge=(desks[0].drawing.minZ+desks[0].drawing.maxZ+1)*.5;camera(mc,p.getX()+2.5,p.getY(),ridge+.5,p.getX()+.5,p.getY()+.75,p.getZ()+.5);mc.gameSettings.hideGUI=false;}
+    private void insetFloor(Minecraft mc)throws Exception{
+        if(phase==0&&mc.currentScreen instanceof GuiMainMenu&&ticks>50){mc.gameSettings.pauseOnLostFocus=false;String name=System.getProperty("iaa.previewName");require(new java.io.File(mc.mcDataDir,"saves/"+name).isDirectory(),"existing floor preview copy");mc.launchIntegratedServer(name,name,null);next(1);return;}
+        if(phase==1&&mc.player!=null){mc.displayGuiScreen(null);pending=mc.getIntegratedServer().addScheduledTask(()->{
+            WorldServer w=mc.getIntegratedServer().worldServerForDimension(0);w.setWorldTime(6000);w.getGameRules().setOrCreateGameRule("doDaylightCycle","false");
+            for(RoofPlan p:RoofData.get(w).plans.values())for(int x=p.minX;x<=p.maxX;x++)for(int z=p.minZ;z<=p.maxZ;z++){
+                net.minecraft.tileentity.TileEntity tile=w.getTileEntity(new BlockPos(x,p.floorY+1,z));if(tile instanceof ArchitectWorkbench.Desk)desks[0]=(ArchitectWorkbench.Desk)tile;
+            }
+            require(desks[0]!=null,"saved workbench");ArchitectWorkbench.Desk d=desks[0];oldFloor=d.drawing.settingsCopy();oldBench=d.getPos();oldClipboardOwner=d.clipboardOwner;
+            EntityPlayerMP actor=serverPlayer(mc);actor.setGameType(GameType.SURVIVAL);actor.capabilities.allowFlying=true;actor.capabilities.isFlying=true;actor.sendPlayerAbilities();
+            RoofFloorInset.Plan q=RoofFloorInset.quote(d,actor);require(q.error.isEmpty(),q.error);result.put("returnedFloorPieces",q.returned);
+            for(int x=oldFloor.minX;x<=oldFloor.maxX;x++)for(int z=oldFloor.minZ;z<=oldFloor.maxZ;z++)if(x==oldFloor.minX||x==oldFloor.maxX||z==oldFloor.minZ||z==oldFloor.maxZ){BlockPos at=new BlockPos(x,oldFloor.floorY-1,z);floorWalls.put(at,w.getBlockState(at));}
+        });next(2);return;}
+        if(phase==2&&done()&&ticks>40){floorView(mc);next(3);return;}
+        if(phase==3&&ticks>40){capture(mc,"01-wall-top-floor-before.png");floorBench(mc);next(4);return;}
+        if(phase==4&&ticks>20){openBench(mc);next(5);return;}
+        if(phase==5&&ticks>20&&mc.currentScreen instanceof WorkbenchClient.Screen){press(mc,9);next(6);return;}
+        if(phase==6&&ticks>20&&WorkbenchClient.latest.canInsetFloor){capture(mc,"02-fit-floor-controls.png");press(mc,41);next(7);return;}
+        if(phase==7&&ticks>15&&mc.currentScreen instanceof GuiYesNo){capture(mc,"03-fit-floor-confirm.png");press(mc,0);next(8);return;}
+        if(phase==8&&ticks>30&&!desks[0].active&&desks[0].getPos().equals(oldBench.down())){require(!(mc.currentScreen instanceof WorkbenchClient.Screen),"moving bench closes its previous screen");floorBench(mc);next(9);return;}
+        if(phase==9&&ticks>20){openBench(mc);next(10);return;}
+        if(phase==10&&ticks>20&&mc.currentScreen instanceof WorkbenchClient.Screen){require(WorkbenchClient.latest.plan.floorY==oldFloor.floorY-1,"new bench receives the lowered drawing");for(int slot=0;slot<mc.player.inventory.getSizeInventory();slot++){ItemStack board=mc.player.inventory.getStackInSlot(slot);if(oldClipboardOwner.equals(RoofClipboards.owner(board)))require(RoofClipboards.belongs(board,(ArchitectWorkbench.Desk)mc.world.getTileEntity(desks[0].getPos())),"borrowed clipboard can return through the moved bench slot");}require(WorkbenchClient.latest.canBuild,WorkbenchClient.latest.status);capture(mc,"04-roof-repair-at-new-level.png");press(mc,4);next(11);return;}
+        if(phase==11&&ticks>30&&!desks[0].active){pending=mc.getIntegratedServer().addScheduledTask(()->{
+            WorldServer w=mc.getIntegratedServer().worldServerForDimension(0);ArchitectWorkbench.Desk d=desks[0];require(oldClipboardOwner.equals(d.clipboardOwner),"clipboard remains bound to moved bench");
+            require(RoofSupports.ring(w,d.drawing),"floor now lies inside the wall course");
+            for(Map.Entry<BlockPos,net.minecraft.block.state.IBlockState> e:floorWalls.entrySet())require(e.getValue().equals(w.getBlockState(e.getKey())),"surrounding walls preserved");
+            for(int x=oldFloor.minX;x<=oldFloor.maxX;x++)for(int z=oldFloor.minZ;z<=oldFloor.maxZ;z++)if(x==oldFloor.minX||x==oldFloor.maxX||z==oldFloor.minZ||z==oldFloor.maxZ)require(!(w.getBlockState(new BlockPos(x,oldFloor.floorY,z)).getBlock() instanceof JettyFloorBlock),"no exposed floor band remains");
+            result.put("nativeFloorFit",true);result.put("nativeRoofRebuiltLower",true);result.put("wallsAndClipboardPreserved",true);
+        });mc.player.closeScreen();next(12);return;}
+        if(phase==12&&done()&&ticks>30){floorView(mc);next(13);return;}
+        if(phase==13&&ticks>60){capture(mc,"05-inset-floor-after.png");camera(mc,oldBench.getX()+.5,oldFloor.floorY,oldBench.getZ()-1,oldFloor.maxX-.25,oldFloor.floorY+.8,(oldFloor.minZ+oldFloor.maxZ+1)*.5);next(14);return;}
+        if(phase==14&&ticks>40){capture(mc,"06-inset-floor-interior.png");finish("");}
+    }
     /** Inspect a disposable copy without asking the bench to regenerate its profiles. */
     private void existingDormer(Minecraft mc)throws Exception {
         if(phase==0&&mc.currentScreen instanceof GuiMainMenu&&ticks>50){mc.gameSettings.pauseOnLostFocus=false;String name=System.getProperty("iaa.previewName");require(new java.io.File(mc.mcDataDir,"saves/"+name).isDirectory(),"existing preview copy");mc.launchIntegratedServer(name,name,null);next(1);return;}

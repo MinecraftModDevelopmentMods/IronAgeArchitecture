@@ -160,6 +160,7 @@ public final class RoofCovering {
 
     static int work(Desk d) {
         RoofDesignConstruction.Job job=d.job;
+        if(job!=null&&job.floorInset!=null)return RoofFloorInset.work(d);
         if(job==null||job.covering==0||d.index>=job.coverUnits.size()) return 1;
         if(!job.indexed) { job.coverCells.putAll(index(d.prior.cells)); job.indexed=true; }
         List<Long> keys=job.coverCells.get(job.coverUnits.get(d.index));

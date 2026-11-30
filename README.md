@@ -46,7 +46,10 @@ Cob-specific windows remain a later addition.
 ## Smart thatch
 
 The architect's workbench lets you plan a roof before building it. Lay the attic floor
-inside the wall tops, or across them, and put the bench on the floor. Choose a pitch,
+between the walls, at the same block level as their top course, and put the bench
+on it. If the floor is already on top of the walls, use **Floor > Fit floor inside**
+at the bench. It lowers the floor and bench one block and returns the edge pieces.
+Reopen the bench and rebuild the roof at its new level. Choose a pitch,
 raise the roof, adjust each overhang and let the eaves drop over the wall edge.
 Choose traditional ties, room-height collars or an open vault.
 
@@ -120,6 +123,9 @@ Slides do not hurt anyone or damage the building.
 The server's weather settings control the rate, maximum depth, icicles and slides.
 Snow is separate from the roof materials, so it does not change the workbench bill
 or the wood recovered when a beam is removed.
+
+Back up your world before updating. This version reads older roofs and snow, but
+older previews cannot read roof chunks after this version has saved them.
 
 ## Smart timber walls
 

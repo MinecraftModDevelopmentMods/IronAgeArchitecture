@@ -681,3 +681,34 @@ covering probe also builds both dormer types, applies roofing at the bench,
 checks preservation during repair, deconstructs and rebuilds with the recovered
 roofing still in inventory. The client probe captures a bare dormer before its
 Roofing action covers the main roof and dormers together.
+
+### Fitting an existing attic floor
+
+RoofFloorInset is an explicit bench operation. It surveys only the selected
+floor rectangle and the supporting wall course. A suitable wall-top floor is
+lowered one block and cropped to its interior; wall blocks are kept in place.
+The new drawing uses that interior rectangle with wallInset=1, keeping the roof's
+horizontal footprint and lowering its geometry and explicit feature heights.
+The old placed roof remains until the player reopens the bench and repairs it.
+
+A RoofDesignConstruction.Job stores expected floor and destination block states
+by registry name and metadata. Floor moves use the existing global 16-cell/2ms
+work target, counting both cells in a move and three for the final bench move.
+Entity clearance and destination ownership are checked before each operation.
+Unloaded or changed positions pause. Cancelled moves can be continued from their
+remaining physical pieces without paying out the same edge floor twice.
+
+The final operation moves the same Desk object, preserving inventory and its
+clipboard UUID. Only that bench's internal removal bypasses ordinary retirement
+and drops. Its old screen closes; the new position opens a normal container.
+Floor inspection is an explicit request (9), and fitting is request 10. Ordinary
+inventory updates and active-job polls do not run the new floor survey.
+
+RoofFloorInsetTest compares the old/new roof and window surfaces with an exact
+one-block shift. FloorInsetProbe covers six woods, facing/joist states, brackets,
+stairwells, an existing lower floor, walls and windows, entity/block obstructions,
+job NBT reload and cancellation, conservation, bench/clipboard retention and paid
+slate reuse during the subsequent roof rebuild. IAA_INSET_FLOOR_WORLD drives the
+client probe through the real controls on a disposable saved-house copy and
+captures matching before/after views. Runtime fixtures and source worlds are
+kept outside the repository.

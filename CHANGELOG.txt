@@ -1,4 +1,4 @@
-0.1.18.110021 - Local preview
+0.1.18.110021 - Alpha
 
 I've started giving the roofs a proper winter coat. Snow follows the thatch,
 slate and clay rather than sitting on them as a row of square white blocks.
@@ -16,24 +16,24 @@ slate and clay rather than sitting on them as a row of square white blocks.
   a second time. Sending a roof to a player coming into town takes less memory too.
 - Snow forming under an eave used to make the cob beside it try to square off.
   The corner now keeps its curve until you build something against it.
-- Snowfall over a town takes less work. A roof with open sky above it can
-  collect snow without looking up its building plan. The server can also
-  find the chunks waiting for snow updates more quickly on a busy street.
-- Snow timers can now be saved without packing the roof's snow shapes again.
+- Snowfall over a town takes less work, and saving its timers no longer means
+  packing the snow shapes again.
 - Added a Roofing page to the architect's workbench. Once the frame is built,
   choose thatch, slate or clay tiles and supply the amount shown. The bench fills
   bare sections without taking apart the timber or changing fitted roofing.
 - Fixed the remaining flicker where dormer plaster meets the roof timbers.
   Existing roofs get the join fix when the world loads, without rebuilding them.
+- Added Fit floor inside at the architect's workbench. It lowers an attic floor
+  into the top wall course and returns the outside floor pieces, so the house
+  doesn't have to wear a wooden band around the roof. The bench and drawing
+  move with it; reopen the bench to rebuild the roof at its new level.
 - Dormer roofs now start bare along with the main frame. Choose their covering
   through Roofing at the bench. Old drawings no longer bring the thatch back
   when you deconstruct and rebuild; roofing already fitted stays in place.
 - Dormer windows now sit in a deeper front wall. Recessed plaster keeps the
   timber joins clear.
 
-0.1.17.110021 - Local preview
-
-I've added gable windows to the architect's clipboard, using the existing leaded
+I've also added gable windows to the architect's clipboard, using the existing leaded
 styles so the attic can have proper opening windows in its end walls.
 
 - Choose Window and point at the gable infill or its preview. Pick the wood,
@@ -66,6 +66,9 @@ styles so the attic can have proper opening windows in its end walls.
   Missed clicks give guidance, and the prompt stays visible while placing.
 
 - Roof windows now accept plain slopes that were being mistaken for roof bends.
+
+Please back up your world before updating. This version reads older roof saves,
+but older previews cannot read roof chunks after this version has saved them.
 
 0.1.16.110021 - Alpha
 
